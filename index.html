@@ -322,7 +322,7 @@ const IC={
  trophy:'<svg width="90" height="90" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#ffc800"/><path d="M7 5H3.500c0 3 1.500 4.500 3.700 5M17 5h3.500c0 3-1.500 4.500-3.700 5" stroke="#e5a400" stroke-width="1.600" fill="none"/><rect x="10.500" y="14" width="3" height="4" fill="#e5a400"/><rect x="7.500" y="18" width="9" height="3" rx="1" fill="#ffc800"/></svg>'
 };
 /* ---------- durum ve kayıt ---------- */
-const DEF=()=>({xp:0,streak:0,last:'',day:'',dayXp:0,goal:30,done:{},wst:{},mist:[],yl:{},ex:{},tk:{},srs:{},plan:null,hist:{},ts:0,first:'',bk:'',v:0,opt:{sound:1,lq:0,tq:0,unlock:0,rep:60}});
+const DEF=()=>({xp:0,streak:0,last:'',day:'',dayXp:0,goal:30,done:{},wst:{},mist:[],yl:{},ex:{},tk:{},srs:{},plan:null,hist:{},ts:0,first:'',bk:'',v:0,opt:{sound:1,lq:0,tq:0,unlock:0,rep:100}});
 let S=DEF(),dbDoc=null,saveT=null;
 function ensureDay(){const t=today();if(S.day!==t){S.day=t;S.dayXp=0}}
 function load(){
@@ -754,7 +754,7 @@ const wordLessons=()=>flat(T.w).filter(l=>l.kind==='w');
 const kalanKelime=()=>wordLessons().filter(l=>!S.done[l.key]).reduce((n,l)=>n+l.ids.length,0);
 /* günün planı: kelime hedefi = kalan kelime / kalan gün (ders boyuna yuvarlanır), gün içinde sabit */
 function plan(){const t=today();if(!S.plan||S.plan.day!==t){const k=kalanKelime(),g=Math.max(1,gunFark(t,SINAV));S.plan={day:t,hedef:Math.min(k,Math.ceil(k/g/PER)*PER),w:0,g:0,s:0,m:0,t:0}}return S.plan}
-function migrate(){S.yl=S.yl||{};S.ex=S.ex||{};S.tk=S.tk||{};S.srs=S.srs||{};S.opt.rep=S.opt.rep||60;if(!S.first)S.first=today();
+function migrate(){S.yl=S.yl||{};S.ex=S.ex||{};S.tk=S.tk||{};S.srs=S.srs||{};if(!S.opt.r100){S.opt.rep=100;S.opt.r100=1}if(!S.first)S.first=today();
   if(!(S.v>=2)){(S.mist||[]).forEach(r=>{S.yl[r]=S.yl[r]||{d:[],t:today()}});Object.keys(S.wst||{}).forEach(i=>{if(S.wst[i].w>0&&WB[i])S.yl['v:'+i]=S.yl['v:'+i]||{d:[],t:today()}});S.mist=[];S.v=2}}
 function bugunView(){srsSync();const P=plan();const gun=gunFark(today(),SINAV);
   const toplam=wordLessons().reduce((n,l)=>n+l.ids.length,0),ogr=toplam-kalanKelime();
