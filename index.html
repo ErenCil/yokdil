@@ -827,7 +827,7 @@ function migrate(){S.yl=S.yl||{};S.ex=S.ex||{};S.tk=S.tk||{};S.srs=S.srs||{};S.g
 const SEC=[['A','Kelime ve Dil Bilgisi'],['CZ','Cloze Test'],['C','Cümle Tamamlama'],['EN','İngilizce → Türkçe Çeviri'],['TR','Türkçe → İngilizce Çeviri'],['PT','Paragraf Tamamlama'],['BZ','Akışı Bozan Cümle'],['RD','Okuma Parçaları']];
 const secName=c=>(SEC.find(s=>s[0]===c)||['',''])[1];
 const SURE=180*60;
-const TAKVIM={1:['2026-12-06','6 Aralık Pazar'],2:['2027-01-03','3 Ocak Pazar'],3:['2027-01-31','31 Ocak Pazar'],4:['2027-02-14','14 Şubat Pazar'],5:['2027-02-21','21 Şubat Pazar']};
+const TAKVIM={1:['2027-01-24','24 Ocak Pazar'],2:['2027-01-31','31 Ocak Pazar'],3:['2027-02-07','7 Şubat Pazar'],4:['2027-02-14','14 Şubat Pazar'],5:['2027-02-21','21 Şubat Pazar']};
 const EXS=()=>D.x||[];
 const exById=id=>EXS().find(e=>e.id===id);
 const puan=(ok,n)=>String(Math.round(ok*10000/Math.max(1,n))/100).replace('.',',');
@@ -848,7 +848,7 @@ function exDurum(E){const st=S.ex[E.id];if(st&&st.done)return 'Bitti: '+puan(st.
 function dnView(){let h=backBtn('')+'<h2>Deneme Sınavları</h2><p class="mut">80 soru, 180 dakika, yalnız doğrular sayılır. Tarihler öneri; hepsi açık.</p>';
   const card=(E,sub)=>pcard(`data-sub="dx:${E.id}"`,'var(--k)',IC.par,esc(E.name),sub,'');
   EXS().filter(e=>e.kind==='m').forEach(E=>{h+=card(E,`${TAKVIM[E.n]?TAKVIM[E.n][1]+' · ':''}${exDurum(E)}`)});
-  const b=EXS().filter(e=>e.kind==='b');if(b.length){h+='<h2>Soru Bankası</h2><p class="mut">Günlük sınav bölümleri buradan gelir; denemeler temiz kalır.</p>';b.forEach(E=>{h+=card(E,exDurum(E))})}
+  const b=EXS().filter(e=>e.kind==='b');if(b.length){h+='<h2>Soru Bankası</h2><p class="mut">Günlük sınav bölümleri 11 Ocak’tan itibaren buradan gelir; denemeler temiz kalır.</p>';b.forEach(E=>{h+=card(E,exDurum(E))})}
   return h}
 function dxView(id){const E=exById(id);if(!E)return dnView();let h=backBtn('dn')+`<h2>${esc(E.name)}</h2>`;
   if(E.kind==='m'){const st=S.ex[id];h+=pcard(`data-run="${id}"`,'var(--k)',IC.trophy.replace('width="90" height="90"','width="28" height="28"'),st?(st.done?'Sonuçları Gör':'Devam Et'):'Tam Denemeyi Başlat',`${E.qs.length} soru · 180 dakika · sözlük ve çeviri kapalı`,'');
@@ -1313,7 +1313,9 @@ function gunKapak(){
    Takvim sabit: her türün bitiş günü var, dersler günlere eşit dağılır (deneme günü daha hafif).
    Geride kalınan dersler en çok 5 güne yayılır. Tamamlanan gün S.gt[gün]=1 olarak kalır. */
 const PBAS='2026-11-29',PSON='2027-02-27';
-const DENEME={'2026-12-06':'D1','2027-01-03':'D2','2027-01-31':'D3','2027-02-14':'D4','2027-02-21':'D5'};
+const DENEME={'2027-01-24':'D1','2027-01-31':'D2','2027-02-07':'D3','2027-02-14':'D4','2027-02-21':'D5'};
+/* günlük sınav bölümü gramer bittikten sonra başlar */
+const SINAVBAS='2027-01-11';
 const dersYap=l=>l.filter(x=>S.done[x.key]).length;
 const IZ=[
  {id:'w',ad:'Kelime Dersi',kisa:'kelime',son:'2027-02-07',n:()=>flat(T.w).length,yap:()=>dersYap(flat(T.w))},
@@ -1351,7 +1353,7 @@ function gorevler(){const t=today(),P=plan(),G=[];if(t>PSON)return G;
   const E=denemeSira();
   if(E)G.push({id:'d',ok:bitti(E.id),t:'Tam Deneme: '+esc(E.name),s:bitti(E.id)?'Deneme tamam':'80 soru · 180 dakika',n:`${bitti(E.id)?1:0}/1`});
   const sec=nextSec();
-  if(!DENEME[t]&&(sec||P.s))G.push({id:'s',ok:P.s>=1,t:'1 Sınav Bölümü',s:sec?esc(sec.label):'Bölüm kalmadı',n:`${Math.min(P.s,1)}/1`});
+  if(t>=SINAVBAS&&!DENEME[t]&&(sec||P.s))G.push({id:'s',ok:P.s>=1,t:'1 Sınav Bölümü',s:sec?esc(sec.label):'Bölüm kalmadı',n:`${Math.min(P.s,1)}/1`});
   const mt=Math.min(10,P.m+ylDue().length);
   G.push({id:'m',ok:P.m>=mt,bos:!mt,t:'Yanlışlarını Erit',s:mt?'Doğru çözdüklerin sayılır':'Bugün çözülecek yanlışın yok',n:mt?`${Math.min(P.m,mt)}/${mt}`:'—'});
   return G}
@@ -1383,7 +1385,7 @@ function todayGo(id){
 function gunDetay(d){const t=today(),y=gunEkle(d,-1);let li='';
   IZ.forEach(z=>{const a=beklenen(z,y),b=beklenen(z,d);if(b>a)li+=`<li>${b-a} ${z.kisa} dersi <small>(${b-a>1?a+1+'–'+b:b}. ders)</small></li>`});
   const E=DENEME[d]&&exById(DENEME[d]);if(E)li+=`<li><b>Tam deneme: ${esc(E.name)}</b> (180 dakika)</li>`;
-  li+=`<li>Kelime tekrarı ve Yanlışlarım${E?'':', 1 sınav bölümü'}</li>`;
+  li+=`<li>Kelime tekrarı ve Yanlışlarım${E||d<SINAVBAS?'':', 1 sınav bölümü'}</li>`;
   const hal={tam:'Tamamlandı',yarim:d<t?'Yarım kaldı':'Devam ediyor',kacti:'Çalışılmadı','':d===t?'Henüz başlanmadı':'Sırada'}[gunHali(d)];
   return `<div class="cardx pldetay"><div style="width:100%"><b>${uzunTarih(d)} · Gün ${GUNLER.indexOf(d)+1}</b><span>${hal}</span><ul>${li}</ul>${d===t?'<span>Gecikme varsa güncel sayılar Bugün ekranındadır.</span>':''}</div></div>`}
 function planView(sec){const t=today();const d=GUNLER.includes(sec)?sec:GUNLER.includes(t)?t:PBAS;
@@ -1394,7 +1396,7 @@ function planView(sec){const t=today();const d=GUNLER.includes(sec)?sec:GUNLER.i
     h+=`<h2>${AYLAR[+gs[0].slice(5,7)-1]} ${gs[0].slice(0,4)}</h2><div class="takvim">${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(x=>`<em>${x}</em>`).join('')}${'<i></i>'.repeat(bos)}`;
     h+=gs.map(g=>`<button data-sub="pl:${g}" class="${gunHali(g)}${g===t?' bugun':''}${g===d?' sec':''}" aria-label="${uzunTarih(g)}">${+g.slice(8)}${DENEME[g]?'<u>D</u>':''}</button>`).join('')+'</div>'});
   h+='<p class="mut takacik"><s class="tam"></s>Tamam <s class="yarim"></s>Yarım <s class="kacti"></s>Çalışılmadı · D = deneme günü</p>';
-  h+='<h2>Bitiş Hedefleri</h2>';
+  h+=`<p class="mut">Günlük sınav bölümü ${kisaTarih(SINAVBAS)} günü, gramer bittikten sonra başlar.</p><h2>Bitiş Hedefleri</h2>`;
   IZ.forEach(z=>{const n=z.n(),y=z.yap();h+=`<div class="cardx"><div style="width:100%"><b>${z.ad}: ${y} / ${n}</b><div class="timer"><i style="width:${(100*y/Math.max(1,n)).toFixed(1)}%;background:var(--g)"></i></div><span>Bitiş: ${kisaTarih(z.son)} · bugün sonunda en az ${beklenen(z,t)}</span></div></div>`});
   h+='<p class="mut" style="padding-bottom:32px">8–27 Şubat yeni ders yok: tekrar, son denemeler ve zayıf noktalar.</p>';
   return h}
