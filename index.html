@@ -268,6 +268,17 @@ nav button[data-tab]{color:var(--nvt)}nav button[data-tab].on{color:var(--hit);b
 .chip{background:var(--card)}
 .sayac{background:var(--ana);color:var(--onana)}.sayac span{color:var(--onana);opacity:.9}
 .cardx:nth-of-type(4n+1){background:var(--t1)}.cardx:nth-of-type(4n+2){background:var(--t2)}.cardx:nth-of-type(4n+3){background:var(--t3)}.cardx:nth-of-type(4n){background:var(--t4)}
+
+.takvim{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.takvim em{font:700 11px var(--fb);font-style:normal;text-align:center;color:var(--mut)}
+.takvim button{position:relative;aspect-ratio:1;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:800 15px var(--fh);padding:0}
+.takvim button.bugun{border-color:var(--fg)}.takvim button.sec{outline:3px solid var(--b);outline-offset:1px}
+.takvim u{position:absolute;right:3px;top:1px;font-size:10px;text-decoration:none;color:var(--r)}
+.takvim .tam,.takacik .tam{background:var(--g);color:#fff;border-color:var(--g)}.takvim .tam u{color:#fff}
+.takvim .yarim,.takacik .yarim{background:#ffe08a;color:#3a2c00}
+.takvim .kacti,.takacik .kacti{background:#f8c9cd;color:#5c0d14}
+.takacik s{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}
+.pldetay ul{margin:8px 0 4px;padding-left:20px;font-weight:700}.pldetay li{margin:3px 0}
 .cardx.ok{background:var(--gl)}
 .cardx span,.cardx .n{color:var(--fg);opacity:.75}.cardx .ic{background:var(--bg)}
 .btn{font-weight:800;padding:15px}.btn[disabled]{box-shadow:none;border-color:transparent}
@@ -378,7 +389,7 @@ const IC={
  trophy:'<svg width="90" height="90" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#ffc800"/><path d="M7 5H3.500c0 3 1.500 4.500 3.700 5M17 5h3.500c0 3-1.500 4.500-3.700 5" stroke="#e5a400" stroke-width="1.600" fill="none"/><rect x="10.500" y="14" width="3" height="4" fill="#e5a400"/><rect x="7.500" y="18" width="9" height="3" rx="1" fill="#ffc800"/></svg>'
 };
 /* ---------- durum ve kayıt ---------- */
-const DEF=()=>({xp:0,streak:0,last:'',day:'',dayXp:0,goal:30,done:{},wst:{},mist:[],yl:{},ex:{},tk:{},srs:{},plan:null,hist:{},ts:0,first:'',bk:'',v:0,ad:'',renk:0,opt:{sound:1,lq:0,tq:0,unlock:0,rep:100}});
+const DEF=()=>({xp:0,streak:0,last:'',day:'',dayXp:0,goal:30,done:{},wst:{},mist:[],yl:{},ex:{},tk:{},srs:{},gt:{},plan:null,hist:{},ts:0,first:'',bk:'',v:0,ad:'',renk:0,opt:{sound:1,lq:0,tq:0,unlock:0,rep:100}});
 let S=DEF(),dbDoc=null,saveT=null;
 function ensureDay(){const t=today();if(S.day!==t){S.day=t;S.dayXp=0}}
 function load(){
@@ -527,7 +538,7 @@ function profileView(){
   <div class="row"><span>İlerleme Yedeği</span><div class="seg"><button id="bkout">Kopyala</button><button id="bkin">Yükle</button></div></div>
   <div id="bkbox"></div>
   <div class="row"><span>İlerlemeyi Sıfırla</span><div class="seg"><button id="reset" class="">Sıfırla</button></div></div>`}
-function render(){document.body.dataset.tab=tab;topBar();navBar();const m=$('#main');const sc=m.scrollTop;
+function render(){document.body.dataset.tab=tab;gunKaydet();topBar();navBar();const m=$('#main');const sc=m.scrollTop;
   if(tab==='b')m.innerHTML=bugunView();else if(tab==='w'||tab==='g'||tab==='r')m.innerHTML=pathView(tab);else if(tab==='p')m.innerHTML=practiceView();else m.innerHTML=profileView();
   m.scrollTop=sc;
 }
@@ -625,8 +636,8 @@ function finish(){
   const acc=L.tries?Math.round(100*L.total/(L.tries||1)):100;const accv=Math.max(0,Math.min(100,Math.round(100*L.total/Math.max(L.tries,L.total||1))));
   const stars=accv>=95?3:accv>=80?2:1;const o=L.o;let xp=o.xp+(stars-1)*3;
   if((o.key&&S.done[o.key])||(o.tk&&S.tk[o.tk]))xp=Math.ceil(xp/2);
+  plan();
   if(o.tk)S.tk[o.tk]=Math.max(S.tk[o.tk]||0,stars);
-  const P=plan();if(o.key&&!S.done[o.key]){if(o.kind==='w')P.w+=o.n||0;if(o.kind==='g')P.g++}
   const streakUp=gain(xp);
   if(o.key)S.done[o.key]=Math.max(S.done[o.key]||0,stars);
   if(o.kind==='w')srsSync();
@@ -810,39 +821,13 @@ const SINAV='2027-02-28';
 const gunFark=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const wordLessons=()=>flat(T.w).filter(l=>l.kind==='w');
 const kalanKelime=()=>wordLessons().filter(l=>!S.done[l.key]).reduce((n,l)=>n+l.ids.length,0);
-/* günün planı: kelime hedefi = kalan kelime / kalan gün (ders boyuna yuvarlanır), gün içinde sabit */
-function plan(){const t=today();if(!S.plan||S.plan.day!==t){const k=kalanKelime(),g=Math.max(1,gunFark(t,SINAV));S.plan={day:t,hedef:Math.min(k,Math.ceil(k/g/PER)*PER),w:0,g:0,s:0,m:0,t:0}}return S.plan}
-function migrate(){S.yl=S.yl||{};S.ex=S.ex||{};S.tk=S.tk||{};S.srs=S.srs||{};if(!S.opt.r100){S.opt.rep=100;S.opt.r100=1}if(!S.first)S.first=today();
+function migrate(){S.yl=S.yl||{};S.ex=S.ex||{};S.tk=S.tk||{};S.srs=S.srs||{};S.gt=S.gt||{};if(!S.opt.r100){S.opt.rep=100;S.opt.r100=1}if(!S.first)S.first=today();
   if(!(S.v>=2)){(S.mist||[]).forEach(r=>{S.yl[r]=S.yl[r]||{d:[],t:today()}});Object.keys(S.wst||{}).forEach(i=>{if(S.wst[i].w>0&&WB[i])S.yl['v:'+i]=S.yl['v:'+i]||{d:[],t:today()}});S.mist=[];S.v=2}}
-function bugunView(){srsSync();const P=plan();
-  const toplam=wordLessons().reduce((n,l)=>n+l.ids.length,0),ogr=toplam-kalanKelime();
-  const nextG=flat(T.g).find(l=>!S.done[l.key]);const sec=nextSec();
-  const mt=Math.min(10,P.m+ylDue().length);
-  const row=(id,done,t,s,n)=>`<button class="cardx gorev${done?' ok':''}" data-today="${id}"><span class="ic" style="color:${done?'var(--g)':'var(--mut)'}">${done?IC.check:{w:IC.kel,g:IC.gra,s:IC.par,m:IC.x}[id]||IC.bolt}</span><div><b>${t}</b><span>${s}</span></div><span class="n">${n}</span></button>`;
-  const wk=Math.max(0,P.hedef-P.w);
-  let h=gunKapak()+`<h2>Bugünün Planı</h2>`;
-  const tDue=srsDue().length,tk=srsKalan(tDue),tp=P.t||0;
-  h+=row('t',tk===0&&tp>0,'Kelime Tekrarı',tk?(tDue>tk?`${tk} kelime bugün · ${tDue-tk} kelime sonraya kaldı`:`${tk} kelime bekliyor`):tp?'Bugünkü tekrar tamam':Object.keys(S.srs).length?'Bugün tekrar yok':'Kelime dersinden bir gün sonra başlar',tk||tp?`${tp}/${tp+tk}`:'—');
-  h+=row('w',wk===0,'Yeni Kelime',wk?`${Math.ceil(wk/PER)} kelime dersi kaldı`:'Bugünkü kelimeler tamam',`${P.w}/${P.hedef}`);
-  h+=row('g',P.g>=1||!nextG,'1 Gramer Dersi',nextG?esc(nextG.name):'Bütün gramer dersleri bitti',`${Math.min(P.g,1)}/1`);
-  if(sec||P.s)h+=row('s',P.s>=1,'1 Sınav Bölümü',sec?esc(sec.label):'Bölüm kalmadı',`${Math.min(P.s,1)}/1`);
-  h+=row('m',mt===0||P.m>=mt,'Yanlışlarını Erit',mt?'Doğru çözdüklerin sayılır':'Bugün çözülecek yanlışın yok',mt?`${Math.min(P.m,mt)}/${mt}`:'—');
-  const due=takvimDue();if(due)h+=pcard(`data-sub="dx:${due.id}" data-go="p"`,'var(--k)',IC.trophy.replace('width="90" height="90"','width="28" height="28"'),'Takvimde: '+esc(due.name),'Önerilen zaman geldi. İstersen şimdi çöz.','');
-  h+=`<div class="cardx"><div style="width:100%"><b>${ogr} / ${toplam} kelime</b><div class="timer"><i style="width:${(100*ogr/Math.max(1,toplam)).toFixed(1)}%;background:var(--g)"></i></div><span>Gün kaçırırsan günlük sayı artar, öne geçersen azalır.</span></div></div>`;
-  if(S.xp>0&&gunFark(S.bk||S.first,today())>=7)h+=`<div class="cardx" style="border-color:var(--y)"><div style="width:100%"><b>Yedek zamanı</b><span>Bir haftayı geçti. İlerlemeni kopyalayıp Notlar'a yapıştır.</span><button class="btn" id="bkout" style="margin-top:10px">Yedeği Kopyala</button></div></div><div id="bkbox"></div>`;
-  return h}
-function todayGo(id){
-  if(id==='t')return srsStart();
-  if(id==='w'){const l=wordLessons().find(l=>!S.done[l.key]);if(!l)return toast('Bütün kelimeler bitti!');
-    return openLesson('w',flat(T.w).findIndex(x=>!S.done[x.key]))}
-  if(id==='g'){const i=flat(T.g).findIndex(l=>!S.done[l.key]);if(i<0)return toast('Gramer bitti!');return openLesson('g',i)}
-  if(id==='s'){const s=nextSec();if(!s)return toast('Çözülecek bölüm kalmadı');return runExam(s.id,s.sec)}
-  if(id==='m')return ylStart('all')}
 /* ---------- deneme sınavları ve bölüm alıştırması ---------- */
 const SEC=[['A','Kelime ve Dil Bilgisi'],['CZ','Cloze Test'],['C','Cümle Tamamlama'],['EN','İngilizce → Türkçe Çeviri'],['TR','Türkçe → İngilizce Çeviri'],['PT','Paragraf Tamamlama'],['BZ','Akışı Bozan Cümle'],['RD','Okuma Parçaları']];
 const secName=c=>(SEC.find(s=>s[0]===c)||['',''])[1];
 const SURE=180*60;
-const TAKVIM={1:['','Hazır olunca (seviye tespiti)'],2:['2027-01-01','Ocak başı'],3:['2027-01-31','Ocak sonu'],4:['2027-02-10','Şubat başı'],5:['2027-02-20','Şubat ortası']};
+const TAKVIM={1:['2026-12-06','6 Aralık Pazar'],2:['2027-01-03','3 Ocak Pazar'],3:['2027-01-31','31 Ocak Pazar'],4:['2027-02-14','14 Şubat Pazar'],5:['2027-02-21','21 Şubat Pazar']};
 const EXS=()=>D.x||[];
 const exById=id=>EXS().find(e=>e.id===id);
 const puan=(ok,n)=>String(Math.round(ok*10000/Math.max(1,n))/100).replace('.',',');
@@ -850,7 +835,6 @@ const bitti=k=>!!(S.ex[k]&&S.ex[k].done);
 function nextSec(){const b=EXS().filter(e=>e.kind==='b'),m=EXS().filter(e=>e.kind==='m'&&bitti(e.id));
   for(const E of b.concat(m))for(const [c,name] of SEC){const n=E.qs.filter(q=>q.s===c).length;if(n&&!bitti(E.id+':'+c))return {id:E.id,sec:c,label:`${name} · ${E.name} (${n} soru)`}}
   return null}
-function takvimDue(){const t=today();return EXS().find(e=>e.kind==='m'&&TAKVIM[e.n]&&TAKVIM[e.n][0]&&t>=TAKVIM[e.n][0]&&!bitti(e.id))||null}
 function findQ(qid){for(const E of EXS()){const q=E.qs.find(q=>q.i===qid);if(q)return [E,q]}return null}
 const trLabel=s=>s==='CZ'||s==='RD'?'Metnin Türkçesi':s==='PT'||s==='BZ'?'Paragrafın Türkçesi':'Cümlenin Türkçesi';
 /* Yanlışlarım için tek soru (şık sırası korunur: açıklamalar harflere değinebilir) */
@@ -1325,6 +1309,95 @@ function gunKapak(){
   const gun=kalanGun(),pct=Math.min(1,S.dayXp/S.goal),c=2*Math.PI*30;
   return `<div class="bkapak gunk">${DESEN}<div class="gunk-sol"><small>YÖKDİL/1 · Fen Bilimleri</small><div><b>${gun}</b><span>${gun?'gün kaldı':'Sınav günü geldi'}</span></div><p>Sınav 28 Şubat 2027</p></div>
   <div class="gunk-halka" role="img" aria-label="Bugünkü hedef: ${S.dayXp} / ${S.goal} XP"><svg viewBox="0 0 72 72" width="88" height="88"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/>${pct?`<circle cx="36" cy="36" r="30" fill="none" stroke="var(--hi)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" transform="rotate(-90 36 36)"/>`:''}</svg><span><b>${S.dayXp}</b>/${S.goal} XP</span></div></div>`}
+/* ---------- 91 günlük plan ----------
+   Takvim sabit: her türün bitiş günü var, dersler günlere eşit dağılır (deneme günü daha hafif).
+   Geride kalınan dersler en çok 5 güne yayılır. Tamamlanan gün S.gt[gün]=1 olarak kalır. */
+const PBAS='2026-11-29',PSON='2027-02-27';
+const DENEME={'2026-12-06':'D1','2027-01-03':'D2','2027-01-31':'D3','2027-02-14':'D4','2027-02-21':'D5'};
+const dersYap=l=>l.filter(x=>S.done[x.key]).length;
+const IZ=[
+ {id:'w',ad:'Kelime Dersi',kisa:'kelime',son:'2027-02-07',n:()=>flat(T.w).length,yap:()=>dersYap(flat(T.w))},
+ {id:'g',ad:'Gramer Dersi',kisa:'gramer',son:'2027-01-10',n:()=>flat(T.g).length,yap:()=>dersYap(flat(T.g))},
+ {id:'r',ad:'Paragraf Okuma',kisa:'okuma',son:'2027-02-07',n:()=>flat(T.r).length,yap:()=>dersYap(flat(T.r))},
+ {id:'k',ad:'Taktik Dersi',kisa:'taktik',son:'2026-12-20',n:()=>TK.length,yap:()=>TK.filter(k=>S.tk[k.id]).length}];
+const gunEkle=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const GUNLER=Array.from({length:gunFark(PBAS,PSON)+1},(_,i)=>gunEkle(PBAS,i));
+const AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const HAFTA=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const kisaTarih=d=>+d.slice(8)+' '+AYLAR[+d.slice(5,7)-1];
+const uzunTarih=d=>kisaTarih(d)+' '+HAFTA[new Date(d+'T12:00').getDay()];
+const gunAgir=d=>DENEME[d]?.4:1;
+/* o günün sonunda bitmiş olması gereken ders sayısı */
+function beklenen(z,d){const top=z.n();if(d<PBAS)return 0;if(d>=z.son)return top;let a=0,b=0;
+  for(const g of GUNLER){if(g>z.son)break;b+=gunAgir(g);if(g<=d)a+=gunAgir(g)}return Math.round(top*a/b)}
+function kota(z,bas,t){const e=beklenen(z,t),y=beklenen(z,gunEkle(t,-1));
+  const q=bas>=y?e-bas:e-y+Math.ceil((y-bas)/Math.max(1,Math.min(5,gunFark(t,PSON)+1)));
+  return Math.max(0,Math.min(q,z.n()-bas))}
+/* günün sayaçları; ders hedefi gün içinde sabit: q[tür]=[gün başında biten, bugünkü hedef] */
+function plan(){const t=today();if(!S.plan||S.plan.day!==t)S.plan={day:t,s:0,m:0,t:0};
+  if(!S.plan.q){S.plan.q={};IZ.forEach(z=>{const b=z.yap();S.plan.q[z.id]=[b,kota(z,b,t)]})}return S.plan}
+const gecikme=()=>{const y=gunEkle(today(),-1);return IZ.reduce((n,z)=>n+Math.max(0,beklenen(z,y)-z.yap()),0)};
+const onde=()=>IZ.reduce((n,z)=>n+Math.max(0,z.yap()-beklenen(z,today())),0);
+const planDurum=()=>{const g=gecikme(),o=onde();return g?g+' ders geridesin':o?o+' ders öndesin':'Plandasın'};
+const denemeSira=()=>{const t=today();for(const d of Object.keys(DENEME)){const E=exById(DENEME[d]);if(!E||d>t)continue;if(!bitti(E.id)||S.ex[E.id].d===t)return E}return null};
+const ilkDers=k=>flat(T[k]).find(l=>!S.done[l.key]);
+/* bugünün görev listesi */
+function gorevler(){const t=today(),P=plan(),G=[];if(t>PSON)return G;
+  const tDue=srsDue().length,tk=srsKalan(tDue),tp=P.t||0;
+  G.push({id:'t',ok:tk===0,bos:!tk&&!tp,t:'Kelime Tekrarı',s:tk?(tDue>tk?`${tk} kelime bugün · ${tDue-tk} kelime sonraya kaldı`:`${tk} kelime bekliyor`):tp?'Bugünkü tekrar tamam':Object.keys(S.srs).length?'Bugün tekrar yok':'Kelime dersinden bir gün sonra başlar',n:tk||tp?`${tp}/${tp+tk}`:'—'});
+  IZ.forEach(z=>{const [bas,hedef]=P.q[z.id],yap=Math.max(0,z.yap()-bas);if(!hedef&&!yap)return;
+    const ok=yap>=hedef,l=z.id==='k'?TK.find(k=>!S.tk[k.id]):ilkDers(z.id);
+    G.push({id:z.id,ok:ok,t:z.ad,s:ok?'Bugünkü hedef tamam':l?'Sıradaki: '+(z.id==='w'?T.w.find(u=>u.lessons.includes(l)).title+' · ':'')+esc(l.name):'',n:`${hedef?Math.min(yap,hedef):yap}/${hedef||yap}`})});
+  const E=denemeSira();
+  if(E)G.push({id:'d',ok:bitti(E.id),t:'Tam Deneme: '+esc(E.name),s:bitti(E.id)?'Deneme tamam':'80 soru · 180 dakika',n:`${bitti(E.id)?1:0}/1`});
+  const sec=nextSec();
+  if(!DENEME[t]&&(sec||P.s))G.push({id:'s',ok:P.s>=1,t:'1 Sınav Bölümü',s:sec?esc(sec.label):'Bölüm kalmadı',n:`${Math.min(P.s,1)}/1`});
+  const mt=Math.min(10,P.m+ylDue().length);
+  G.push({id:'m',ok:P.m>=mt,bos:!mt,t:'Yanlışlarını Erit',s:mt?'Doğru çözdüklerin sayılır':'Bugün çözülecek yanlışın yok',n:mt?`${Math.min(P.m,mt)}/${mt}`:'—'});
+  return G}
+function gunKaydet(){srsSync();const t=today();if(t<PBAS||t>PSON||S.gt[t])return;const G=gorevler();if(G.every(g=>g.ok)){S.gt[t]=1;save()}}
+const gunHali=d=>S.gt[d]?'tam':S.hist[d]?'yarim':d<today()?'kacti':'';
+/* ---------- Bugün ---------- */
+function bugunView(){if(sub==='pl'||sub.indexOf('pl:')===0)return planView(sub.slice(3));
+  srsSync();const t=today();const G=gorevler();
+  const ic={w:IC.kel,g:IC.gra,r:IC.par,k:IC.star,d:IC.star,s:IC.par,m:IC.x};
+  const top=IZ.reduce((a,z)=>a+z.n(),0),yap=IZ.reduce((a,z)=>a+z.yap(),0);
+  let h=gunKapak();
+  const gn=Math.min(GUNLER.length,Math.max(1,gunFark(PBAS,t)+1));
+  h+=pcard('data-sub="pl"',gecikme()?'var(--r)':'var(--g)',IC.gun,'91 Günlük Plan',`Gün ${gn}/${GUNLER.length} · ${planDurum()}`,'');
+  const is=G.filter(g=>!g.bos);h+=`<h2>Bugünün Planı${is.length?' · '+is.filter(g=>g.ok).length+'/'+is.length:''}</h2>`;
+  if(!G.length)h+='<p class="mut">Plan tamamlandı. Sınavda başarılar!</p>';
+  else if(G.every(g=>g.ok))h+='<p class="mut"><b>Bugün tamam.</b> Gün takvimde işaretlendi.</p>';
+  G.forEach(g=>{const done=g.ok&&!g.bos;h+=`<button class="cardx gorev${done?' ok':''}" data-today="${g.id}"><span class="ic" style="color:${done?'var(--g)':'var(--mut)'}">${done?IC.check:ic[g.id]||IC.bolt}</span><div><b>${g.t}</b><span>${g.s}</span></div><span class="n">${g.n}</span></button>`});
+  h+=`<div class="cardx"><div style="width:100%"><b>${yap} / ${top} ders</b><div class="timer"><i style="width:${(100*yap/Math.max(1,top)).toFixed(1)}%;background:var(--g)"></i></div><span>Gün kaçırırsan eksik dersler sonraki günlere dağıtılır.</span></div></div>`;
+  if(S.xp>0&&gunFark(S.bk||S.first,t)>=7)h+=`<div class="cardx" style="border-color:var(--y)"><div style="width:100%"><b>Yedek zamanı</b><span>Bir haftayı geçti. İlerlemeni kopyalayıp Notlar'a yapıştır.</span><button class="btn" id="bkout" style="margin-top:10px">Yedeği Kopyala</button></div></div><div id="bkbox"></div>`;
+  return h}
+function todayGo(id){
+  if(id==='t')return srsStart();
+  if(id==='w'||id==='g'||id==='r'){const i=flat(T[id]).findIndex(l=>!S.done[l.key]);if(i<0)return toast('Bu bölümdeki dersler bitti!');return openLesson(id,i)}
+  if(id==='k'){const k=TK.find(k=>!S.tk[k.id]);tab='p';tkGeri='tk';return goSub(k?'tk:'+k.id:'tk')}
+  if(id==='d'){const E=denemeSira();if(!E)return;tab='p';return goSub('dx:'+E.id)}
+  if(id==='s'){const s=nextSec();if(!s)return toast('Çözülecek bölüm kalmadı');return runExam(s.id,s.sec)}
+  if(id==='m')return ylStart('all')}
+/* ---------- plan ekranı ---------- */
+function gunDetay(d){const t=today(),y=gunEkle(d,-1);let li='';
+  IZ.forEach(z=>{const a=beklenen(z,y),b=beklenen(z,d);if(b>a)li+=`<li>${b-a} ${z.kisa} dersi <small>(${b-a>1?a+1+'–'+b:b}. ders)</small></li>`});
+  const E=DENEME[d]&&exById(DENEME[d]);if(E)li+=`<li><b>Tam deneme: ${esc(E.name)}</b> (180 dakika)</li>`;
+  li+=`<li>Kelime tekrarı ve Yanlışlarım${E?'':', 1 sınav bölümü'}</li>`;
+  const hal={tam:'Tamamlandı',yarim:d<t?'Yarım kaldı':'Devam ediyor',kacti:'Çalışılmadı','':d===t?'Henüz başlanmadı':'Sırada'}[gunHali(d)];
+  return `<div class="cardx pldetay"><div style="width:100%"><b>${uzunTarih(d)} · Gün ${GUNLER.indexOf(d)+1}</b><span>${hal}</span><ul>${li}</ul>${d===t?'<span>Gecikme varsa güncel sayılar Bugün ekranındadır.</span>':''}</div></div>`}
+function planView(sec){const t=today();const d=GUNLER.includes(sec)?sec:GUNLER.includes(t)?t:PBAS;
+  const tam=GUNLER.filter(g=>S.gt[g]).length;
+  let h=backBtn('')+`<h2>91 Günlük Plan</h2><p class="mut">${planDurum()} · ${tam} gün tamamlandı. Bir güne dokun, o günün işini gör.</p>`+gunDetay(d);
+  const aylar={};GUNLER.forEach(g=>(aylar[g.slice(0,7)]=aylar[g.slice(0,7)]||[]).push(g));
+  Object.values(aylar).forEach(gs=>{const bos=(new Date(gs[0]+'T12:00').getDay()+6)%7;
+    h+=`<h2>${AYLAR[+gs[0].slice(5,7)-1]} ${gs[0].slice(0,4)}</h2><div class="takvim">${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(x=>`<em>${x}</em>`).join('')}${'<i></i>'.repeat(bos)}`;
+    h+=gs.map(g=>`<button data-sub="pl:${g}" class="${gunHali(g)}${g===t?' bugun':''}${g===d?' sec':''}" aria-label="${uzunTarih(g)}">${+g.slice(8)}${DENEME[g]?'<u>D</u>':''}</button>`).join('')+'</div>'});
+  h+='<p class="mut takacik"><s class="tam"></s>Tamam <s class="yarim"></s>Yarım <s class="kacti"></s>Çalışılmadı · D = deneme günü</p>';
+  h+='<h2>Bitiş Hedefleri</h2>';
+  IZ.forEach(z=>{const n=z.n(),y=z.yap();h+=`<div class="cardx"><div style="width:100%"><b>${z.ad}: ${y} / ${n}</b><div class="timer"><i style="width:${(100*y/Math.max(1,n)).toFixed(1)}%;background:var(--g)"></i></div><span>Bitiş: ${kisaTarih(z.son)} · bugün sonunda en az ${beklenen(z,t)}</span></div></div>`});
+  h+='<p class="mut" style="padding-bottom:32px">8–27 Şubat yeni ders yok: tekrar, son denemeler ve zayıf noktalar.</p>';
+  return h}
 
 /* ---------- başlat ---------- */
 T=buildTracks();load();render();girisAc();initDb();
