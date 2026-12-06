@@ -309,6 +309,7 @@ nav button[data-tab]{color:var(--nvt)}nav button[data-tab].on{color:var(--hit);b
 .gunk-halka span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1.1}.gunk-halka span b{font:800 22px var(--fh)}
 .pkart{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;margin-bottom:12px}
 .pkart .av{margin-bottom:8px}
+.pkart button+button{margin-left:6px}
 .pkart button{margin-top:10px;border:0;border-radius:99px;background:rgba(255,255,255,.18);color:var(--onana);padding:8px 16px;font:800 14px var(--fh)}
 #giris{position:fixed;inset:0;max-width:560px;margin:0 auto;z-index:70;display:flex;flex-direction:column;background:var(--ana);overflow-y:auto}
 #giris.cik{opacity:0;transform:scale(1.04);transition:opacity .25s,transform .25s;pointer-events:none}
@@ -453,7 +454,9 @@ function buildTracks(){
       u.lessons.push({key:'wr:'+pre+gu,kind:'wr',ids:ids,name:'Tekrar'});
       T.w.push(u);un++;gu++}});
   const gm={};D.g.forEach(l=>{(gm[l.u]=gm[l.u]||[]).push(l)});
-  Object.keys(gm).map(Number).sort((a,b)=>a-b).forEach(u=>{T.g.push({title:'Ünite '+u,sub:tc(GU[u-1]||''),lessons:gm[u].sort((a,b)=>a.l-b.l).map(l=>({key:'g:'+u+':'+l.l,kind:'g',l:l,name:tc(l.title)||('Ders '+l.l)}))})});
+  /* kişisel sıra (seviye testi): S.sira.g ünite listesi; listede olmayan sona, kendi sırasıyla. Ders anahtarı değişmez. */
+  const gs=S&&S.sira&&S.sira.g,sr=u=>{const i=gs?gs.indexOf(u):-1;return i<0?1000+u:i};
+  Object.keys(gm).map(Number).sort((a,b)=>sr(a)-sr(b)).forEach(u=>{T.g.push({title:'Ünite '+u,sub:tc(GU[u-1]||''),lessons:gm[u].sort((a,b)=>a.l-b.l).map(l=>({key:'g:'+u+':'+l.l,kind:'g',l:l,name:tc(l.title)||('Ders '+l.l)}))})});
   for(let i=0;i<D.r.length;i+=3){T.r.push({title:'Okuma '+(i/3+1),sub:i<3?'Gündelik Fen Metinleri':i<6?'Temel Fen Konuları':i<9?'Orta Düzey Metinler':'YÖKDİL Düzeyi',lessons:D.r.slice(i,i+3).map(p=>({key:'r:'+p.id,kind:'r',p:p,name:tc(p.title)}))})}
   return T}
 let T=null;
@@ -544,7 +547,7 @@ function profileView(){
   const dn=Object.keys(S.done).length,total=flat(T.w).length+flat(T.g).length+flat(T.r).length;
   const dws=doneWords().length;
   const names=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
-  return `<div class="bkapak pkart">${DESEN}${avatar('dev')}<h2>${esc(adi()||'Profilin')}</h2><p>Başlangıç: ${tarihYaz(S.first)}</p><button data-profil="1">Profili Düzenle</button></div><div class="grid2"><div class="tile"><b>${seri()}</b><span>Gün Serisi</span></div><div class="tile"><b>${Object.keys(S.gt).length}</b><span>Tamamlanan Gün</span></div><div class="tile"><b>${dws}</b><span>Öğrenilen Kelime</span></div><div class="tile"><b>${dn}/${total}</b><span>Biten Ders</span></div></div>
+  return `<div class="bkapak pkart">${DESEN}${avatar('dev')}<h2>${esc(adi()||'Profilin')}</h2><p>Başlangıç: ${tarihYaz(S.first)} · Sınav: ${tarihYaz(hedef().sinav)}</p><button data-profil="1">Profili Düzenle</button><button data-profil="hedef">Sınav Tarihini Değiştir</button>${S.sv&&S.sv.bitti?'':'<button data-profil="sv">Seviye Testi Çöz</button>'}</div><div class="grid2"><div class="tile"><b>${seri()}</b><span>Gün Serisi</span></div><div class="tile"><b>${Object.keys(S.gt).length}</b><span>Tamamlanan Gün</span></div><div class="tile"><b>${dws}</b><span>Öğrenilen Kelime</span></div><div class="tile"><b>${dn}/${total}</b><span>Biten Ders</span></div></div>
   <h2>Son 7 Gün</h2><div class="week">${last7.map(([d,h])=>`<div><i class="${h}">${h==='tam'?'✓':''}</i>${names[new Date(d+'T12:00').getDay()]}</div>`).join('')}</div><p class="mut takacik"><s class="tam"></s>Görevler tamam <s class="yarim"></s>Yarım <s class="kacti"></s>Çalışılmadı</p>
   <h2>Ayarlar</h2>
   <div class="row"><span>Günlük Tekrar Sınırı (Kelime)</span><div class="seg">${[40,60,100,150].map(g=>`<button data-rep="${g}" class="${S.opt.rep===g?'on':''}">${g}</button>`).join('')}</div></div>
@@ -565,7 +568,7 @@ function goTab(t){sus();tab=t;sub='';render();const m=$('#main');m.scrollTop=0;m
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab],[data-lesson],[data-prac],[data-sub],[data-yl],[data-oz],[data-run],[data-today],[data-rep],[data-opt],[data-hiz],#sesdene,[data-profil],#reset,#bkout,#bkin,#bkok');if(!t||$('#lesson').classList.contains('on'))return;
   if(t.dataset.tab)return goTab(t.dataset.tab);
-  if(t.dataset.profil)return girisAc('duzenle');
+  if(t.dataset.profil)return t.dataset.profil==='hedef'?girisAc('hedef'):t.dataset.profil==='sv'?svBasla():girisAc('duzenle');
   if(t.dataset.lesson){const [k,i]=t.dataset.lesson.split(':');return openLesson(k,+i)}
   if(t.dataset.prac)return practice(t.dataset.prac);
   if(t.dataset.sub!=null){if(t.dataset.go)tab=t.dataset.go;return goSub(t.dataset.sub)}
@@ -642,13 +645,14 @@ function submitAnswer(okFlag,correctText,expl,tolerant){
   if(ex.wid){const s=S.wst[ex.wid]=S.wst[ex.wid]||{c:0,w:0};okFlag?s.c++:s.w++;
     if(ex.srs){if(!ex.graded){ex.graded=1;srsMark(ex.wid,okFlag);const P=plan();P.t=(P.t||0)+1}}else if(!okFlag)srsMark(ex.wid,false)}
   const mk=mkOf(ex);let ylMsg='';if(!ex.bk){ex.bk=1;bKaydet(mk,okFlag)}
-  if(!okFlag)ylWrong(mk);else if(L.o.kind==='yl'&&!L.retried.has(ex)){const r=ylRight(mk);ylMsg=r===2?'Eridi! Yanlışlarından silindi.':r===1?'1/2 · Başka bir gün daha doğru çözünce silinecek.':''}
+  if(L.o.kind==='sv')svCevap(ex,okFlag);
+  if(!okFlag){if(L.o.kind!=='sv')ylWrong(mk)}else if(L.o.kind==='yl'&&!L.retried.has(ex)){const r=ylRight(mk);ylMsg=r===2?'Eridi! Yanlışlarından silindi.':r===1?'1/2 · Başka bir gün daha doğru çözünce silinecek.':''}
   save();
   if(okFlag){L.right++;L.tries++;beep('ok');buzz(15);
     const praise=['Harika!','Doğru!','Süper!','Mükemmel!','Aferin!','Tam isabet!'];
     const b=footer('right','Devam',false,`<b>${praise[Math.floor(Math.random()*praise.length)]}</b>${ylMsg?'<span>'+ylMsg+'</span><br>':''}${tolerant?'<span>'+esc(tolerant)+'</span>':expl?'<span>'+esc(expl)+'</span>':''}`);b.onclick=advance;b.focus();setBar()}
   else{L.tries++;beep('no');buzz([40,40,40]);if(L.o.hearts){L.hearts--;$('#lh').textContent=Math.max(0,L.hearts)}
-    if(!L.retried.has(ex)&&ex.t!=='match'){L.retried.add(ex);L.q.push(ex)}
+    if(!L.retried.has(ex)&&ex.t!=='match'&&L.o.kind!=='sv'){L.retried.add(ex);L.q.push(ex)}
     const b=footer('wrong','Devam',false,`<b>Yanlış</b><span>${correctText?'Doğru cevap: '+esc(correctText):''}${expl?'<br>'+esc(expl):''}</span>`);b.onclick=advance;b.focus();
     if(L.o.hearts&&L.hearts<=0){setTimeout(()=>{if(L)heartsOut()},700)}}
 }
@@ -665,7 +669,7 @@ function calisti(){const t=today();let up=false;
 function finish(){
   const acc=L.tries?Math.round(100*L.total/(L.tries||1)):100;const accv=Math.max(0,Math.min(100,Math.round(100*L.total/Math.max(L.tries,L.total||1))));
   const stars=accv>=95?3:accv>=80?2:1;const o=L.o;
-  plan();
+  plan();if(o.kind==='sv')svBitir();
   if(o.tk)S.tk[o.tk]=Math.max(S.tk[o.tk]||0,stars);
   const streakUp=calisti();
   if(o.key)S.done[o.key]=Math.max(S.done[o.key]||0,stars);
@@ -863,12 +867,13 @@ function srsStart(){const due=srsDue(),n=Math.min(20,srsKalan(due.length));
   if(!n)return toast(due.length?'Bugünkü tekrar sınırın doldu':'Bugün tekrar edilecek kelime yok');
   runLesson({key:'',title:'Kelime Tekrarı',items:shuffle(due.slice(0,n)).map(srsItem),hearts:false,kind:'srs'})}
 /* ---------- Bugün ---------- */
-const SINAV='2027-02-28';
 const gunFark=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const wordLessons=()=>flat(T.w).filter(l=>l.kind==='w');
 const kalanKelime=()=>wordLessons().filter(l=>!S.done[l.key]).reduce((n,l)=>n+l.ids.length,0);
 function migrate(){delete S.xp;delete S.dayXp;delete S.goal;delete S.day;S.yl=S.yl||{};S.ex=S.ex||{};S.tk=S.tk||{};S.srs=S.srs||{};S.gt=S.gt||{};if(!S.opt.r100){S.opt.rep=100;S.opt.r100=1}if(!S.first)S.first=today();
-  if(!(S.v>=2)){(S.mist||[]).forEach(r=>{S.yl[r]=S.yl[r]||{d:[],t:today()}});Object.keys(S.wst||{}).forEach(i=>{if(S.wst[i].w>0&&WB[i])S.yl['v:'+i]=S.yl['v:'+i]||{d:[],t:today()}});S.mist=[];S.v=2}}
+  if(!(S.v>=2)){(S.mist||[]).forEach(r=>{S.yl[r]=S.yl[r]||{d:[],t:today()}});Object.keys(S.wst||{}).forEach(i=>{if(S.wst[i].w>0&&WB[i])S.yl['v:'+i]=S.yl['v:'+i]||{d:[],t:today()}});S.mist=[];S.v=2}
+  if(!S.hedef&&ilerlemeVar()&&S.first&&S.first<='2026-12-06')S.hedef=Object.assign({},SAHIP);
+  planKur();T=buildTracks()}
 /* ---------- deneme sınavları ve bölüm alıştırması ---------- */
 const SEC=[['A','Kelime ve Dil Bilgisi'],['CZ','Cloze Test'],['C','Cümle Tamamlama'],['EN','İngilizce → Türkçe Çeviri'],['TR','Türkçe → İngilizce Çeviri'],['PT','Paragraf Tamamlama'],['BZ','Akışı Bozan Cümle'],['RD','Okuma Parçaları']];
 const secName=c=>(SEC.find(s=>s[0]===c)||['',''])[1];
@@ -1275,7 +1280,7 @@ function avatar(cls,ad,r){const c=AVR[r!=null?r:S.renk]||AVR[0];return `<span cl
 const selam=()=>{const h=new Date().getHours();return h>=5&&h<11?'Günaydın':h>=11&&h<17?'İyi günler':h>=17&&h<22?'İyi akşamlar':'İyi geceler'};
 /* seri, bir gün boş geçtiyse sıfır görünür */
 const seri=()=>S.last===today()||S.last===dayAgo(1)?S.streak:0;
-const kalanGun=()=>Math.max(0,gunFark(today(),SINAV));
+const kalanGun=()=>Math.max(0,gunFark(today(),hedef().sinav));
 const tarihYaz=t=>t?new Date(t+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
 const LOGO='<svg class="logo" width="112" height="112" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 4 108.500 32v56L60 116 11.500 88V32z" fill="#0e2a2b" stroke="#0e2a2b" stroke-width="6" stroke-linejoin="round"/><path d="M51 30h18M54 31v21L36 82a5 5 0 0 0 4.300 7.500h39.400A5 5 0 0 0 84 82L66 52V31" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 69h26l8 14.500H39z" fill="#ff9f1c"/></svg>';
 const altigen=(x,y,r)=>'M'+[0,1,2,3,4,5].map(i=>(x+r*Math.sin(i*Math.PI/3)).toFixed(1)+' '+(y-r*Math.cos(i*Math.PI/3)).toFixed(1)).join('L')+'z';
@@ -1285,18 +1290,18 @@ const DESEN=(()=>{const h=[[42,62,34],[101,28,34],[330,96,46],[370,165,26],[24,2
 let G=null; /* açık giriş ekranı: {ekran, renk, duzen, ad} */
 function temaRengi(c){const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c}
 function girisAc(ekran){
-  const duzen=ekran==='duzenle';
-  G={ekran:ekran||(adi()?'kapak':'hosgeldin'),renk:S.renk||0,duzen:duzen,ad:adi()};
+  const duzen=ekran==='duzenle'||ekran==='hedef';
+  G={ekran:ekran||(adi()?'kapak':'hosgeldin'),renk:S.renk||0,duzen:duzen,ad:adi(),sinav:hedef().sinav};
   let el=$('#giris');
   if(!el){el=document.createElement('div');el.id='giris';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Giriş');document.body.appendChild(el);
     el.addEventListener('click',girisTik);
-    el.addEventListener('input',e=>{if(e.target.id!=='gad')return;G.ad=e.target.value;$('#giris .av').textContent=basHarf(G.ad);$('#gtamam').disabled=!G.ad.trim()});
+    el.addEventListener('input',e=>{if(e.target.id==='gtarih'){G.sinav=e.target.value;$('#gtamam').disabled=!G.sinav;return}if(e.target.id!=='gad')return;G.ad=e.target.value;$('#giris .av').textContent=basHarf(G.ad);$('#gtamam').disabled=!G.ad.trim()});
     el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gad'){e.preventDefault();profilKaydet()}})}
   el.className='';$('#app').inert=true;girisCiz();
 }
 function girisCiz(){
   const el=$('#giris');temaRengi('#0b6e6e');
-  const ust=`<div class="gk-ust">${DESEN}${LOGO}<h1>YÖKDİL Yolu</h1><p>Fen Bilimleri İngilizcesi · 28 Şubat 2027</p></div>`;
+  const ust=`<div class="gk-ust">${DESEN}${LOGO}<h1>YÖKDİL Yolu</h1><p>Fen Bilimleri İngilizcesi${S.hedef||ilerlemeVar()?' · '+tarihYaz(hedef().sinav):''}</p></div>`;
   if(G.ekran==='kapak')el.innerHTML=ust+`<div class="gk-alt">
     <div class="gk-kim">${avatar('buyuk')}<div><small>${selam()}</small><b>${esc(adi())}</b></div></div>
     <div class="gk-uc"><div><b>${kalanGun()}</b><span>Gün Kaldı</span></div><div><b>${seri()}</b><span>Gün Serisi</span></div><div><b>${gorevOzet().n?gorevOzet().y+'/'+gorevOzet().n:'—'}</b><span>Bugünkü Görev</span></div></div>
@@ -1308,6 +1313,14 @@ function girisCiz(){
     ${m(IC.kel,D.words.length+' Kelime, '+ders+' Ders','Kelime, gramer ve paragraf yolları')}
     ${m(IC.alt,'Deneme ve Tekrar','Süreli sınavlar ve yanlışların')}</ul>
     <button class="btn" data-giris="profil">Profilimi Oluştur</button>${ilerlemeVar()?'<p class="gk-not">İlerlemen aynen duruyor.</p>':''}</div>`}
+  else if(G.ekran==='hedef')el.innerHTML=`<div class="gk-ust kisa">${DESEN}${LOGO}<h1>Sınavın Ne Zaman?</h1></div><div class="gk-alt gf">
+    <label for="gtarih">Sınav tarihi</label><input id="gtarih" class="inp" type="date" min="${gunEkle(today(),14)}" value="${G.sinav||''}">
+    <p class="gk-not">Plan bu tarihe göre kurulur: günlük dersler, denemeler ve tekrar. Sonra Profil'den değiştirebilirsin.</p>
+    <button class="btn" id="gtamam" data-giris="hedefok" ${G.sinav?'':'disabled'}>${G.duzen?'Kaydet':'Devam'}</button>${G.duzen?'<button class="btn ghost" data-giris="vazgec">Vazgeç</button>':''}</div>`;
+  else if(G.ekran==='seviye')el.innerHTML=`<div class="gk-ust kisa">${DESEN}${LOGO}<h1>Kısa Seviye Testi</h1></div><div class="gk-alt gf">
+    <p>24 soru, yaklaşık 8 dakika. Her gramer ünitesinden bir soru ve birkaç akademik kelime.</p>
+    <p class="gk-not">Bildiğin gramer konuları sona alınır, zayıf olanlar öne gelir. Hiçbir ders atlanmaz. Yanlışların Yanlışlarım'a düşmez.</p>
+    <button class="btn" data-giris="svbasla">Teste Başla</button><button class="btn ghost" data-giris="svatla">Şimdi Değil</button></div>`;
   else el.innerHTML=`<div class="gk-ust kisa">${DESEN}${avatar('dev',G.ad,G.renk)}<h1>${G.duzen?'Profili Düzenle':'Profilini Oluştur'}</h1></div><div class="gk-alt gf">
     <label for="gad">Adın</label><input id="gad" class="inp" type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" placeholder="Adını yaz" value="${esc(G.ad)}">
     <label>Profil Rengi</label><div class="renkler">${AVR.map((c,i)=>`<button data-renk="${i}" class="${G.renk===i?'on':''}" style="background:${c[1]}" aria-label="${c[0]}" aria-pressed="${G.renk===i}"></button>`).join('')}</div>
@@ -1324,12 +1337,21 @@ function girisTik(e){
   if(n==='kaydet')return profilKaydet();
   if(n==='vazgec')return girisKapat();
   if(n==='basla'){girisKapat();goTab('b')}
+  if(n==='hedefok')return hedefKaydet();
+  if(n==='svbasla'){girisKapat();goTab('b');return svBasla()}
+  if(n==='svatla'){girisKapat();goTab('b')}
 }
 function profilKaydet(){
   const ad=G.ad.trim();if(!ad)return;
   S.ad=ad;S.renk=G.renk;save();
-  const duzen=G.duzen;girisKapat();if(duzen)render();else goTab('b');
+  const duzen=G.duzen;if(!duzen&&!S.hedef){G.ekran='hedef';G.sinav=SAHIP.sinav>=gunEkle(today(),14)?SAHIP.sinav:'';return girisCiz()}
+  girisKapat();if(duzen)render();else goTab('b');
 }
+/* sınav tarihi: yeni kullanıcıda başlangıç bugündür; değiştirince başlangıç ve ilerleme aynen kalır */
+function hedefKaydet(){const v=G.sinav;if(!v||v<gunEkle(today(),14))return toast('Sınav en az 2 hafta sonra olmalı');
+  const yeni=!S.hedef;S.hedef={bas:S.hedef?S.hedef.bas:today(),sinav:v};if(S.plan)delete S.plan.q;planKur();save();
+  if(yeni&&!S.sv&&!ilerlemeVar()){G.ekran='seviye';return girisCiz()}
+  girisKapat();render()}
 function girisKapat(){
   const el=$('#giris');if(!el)return;G=null;$('#app').inert=false;temaRengi('#ffffff');
   el.classList.add('cik');setTimeout(()=>{if(el.classList.contains('cik'))el.remove()},260);
@@ -1353,21 +1375,27 @@ function gunKapak(){
   const gun=kalanGun(),g=gorevOzet(),pct=g.n?g.y/g.n:0,c=2*Math.PI*30;
   return `<div class="bkapak gunk">${DESEN}<div class="gunk-sol"><small>YÖKDİL/1 · Fen Bilimleri</small><div><b>${gun}</b><span>${gun?'gün kaldı':'Sınav günü geldi'}</span></div><p>Sınav 28 Şubat 2027</p></div>
   <div class="gunk-halka" role="img" aria-label="Bugünkü görevler: ${g.y} / ${g.n}"><svg viewBox="0 0 72 72" width="88" height="88"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/>${pct?`<circle cx="36" cy="36" r="30" fill="none" stroke="var(--hi)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" transform="rotate(-90 36 36)"/>`:''}</svg><span>${g.n?`<b>${g.y}/${g.n}</b>görev`:'<b>—</b>'}</span></div></div>`}
-/* ---------- 91 günlük plan ----------
-   Takvim sabit: her türün bitiş günü var, dersler günlere eşit dağılır (deneme günü daha hafif).
-   Geride kalınan dersler en çok 5 güne yayılır. Tamamlanan gün S.gt[gün]=1 olarak kalır. */
-const PBAS='2026-11-29',PSON='2027-02-27';
-const DENEME={'2027-01-24':'D1','2027-01-31':'D2','2027-02-07':'D3','2027-02-14':'D4','2027-02-21':'D5'};
-/* günlük sınav bölümü gramer bittikten sonra başlar */
-const SINAVBAS='2027-01-11';
+/* ---------- kişisel plan ----------
+   Plan, kullanıcının başlangıç günü ve sınav tarihinden kurulur: S.hedef={bas,sinav}. Her türün bitiş günü sahibin
+   91 günlük planındaki orandadır (taktik 21/90, gramer 42/90, kelime ve okuma 70/90); sahibin tarihleri birebir korunur.
+   Denemeler sınavdan önceki 5 haftanın aynı günü (günlük sınav bölümü başladıktan sonrakiler). Dersler günlere eşit
+   dağılır (deneme günü daha hafif); geride kalınan dersler en çok 5 güne yayılır. Tamamlanan gün S.gt[gün]=1. */
+const SAHIP={bas:'2026-11-29',sinav:'2027-02-28'},ORAN={k:21/90,g:42/90,w:70/90,r:70/90};
+let PBAS='',PSON='',SINAVBAS='',DENEME={},GUNLER=[];
+const hedef=()=>S.hedef&&S.hedef.bas&&S.hedef.sinav?S.hedef:{bas:S.first||today(),sinav:SAHIP.sinav};
+function planKur(){const h=hedef();PBAS=h.bas;PSON=gunEkle(h.sinav,-1);const L=Math.max(1,gunFark(PBAS,PSON));
+  IZ.forEach(z=>z.son=gunEkle(PBAS,Math.round(ORAN[z.id]*L)));
+  /* günlük sınav bölümü gramer bittikten sonra başlar */
+  SINAVBAS=gunEkle(IZ.find(z=>z.id==='g').son,1);
+  DENEME={};let n=0;[35,28,21,14,7].forEach(g=>{const d=gunEkle(h.sinav,-g);if(d>=SINAVBAS&&exById('D'+(n+1)))DENEME[d]='D'+(++n)});
+  GUNLER=Array.from({length:gunFark(PBAS,PSON)+1},(_,i)=>gunEkle(PBAS,i))}
 const dersYap=l=>l.filter(x=>S.done[x.key]).length;
 const IZ=[
- {id:'w',ad:'Kelime Dersi',kisa:'kelime',son:'2027-02-07',n:()=>flat(T.w).length,yap:()=>dersYap(flat(T.w))},
- {id:'g',ad:'Gramer Dersi',kisa:'gramer',son:'2027-01-10',n:()=>flat(T.g).length,yap:()=>dersYap(flat(T.g))},
- {id:'r',ad:'Paragraf Okuma',kisa:'okuma',son:'2027-02-07',n:()=>flat(T.r).length,yap:()=>dersYap(flat(T.r))},
- {id:'k',ad:'Taktik Dersi',kisa:'taktik',son:'2026-12-20',n:()=>TK.length,yap:()=>TK.filter(k=>S.tk[k.id]).length}];
+ {id:'w',ad:'Kelime Dersi',kisa:'kelime',son:'',n:()=>flat(T.w).length,yap:()=>dersYap(flat(T.w))},
+ {id:'g',ad:'Gramer Dersi',kisa:'gramer',son:'',n:()=>flat(T.g).length,yap:()=>dersYap(flat(T.g))},
+ {id:'r',ad:'Paragraf Okuma',kisa:'okuma',son:'',n:()=>flat(T.r).length,yap:()=>dersYap(flat(T.r))},
+ {id:'k',ad:'Taktik Dersi',kisa:'taktik',son:'',n:()=>TK.length,yap:()=>TK.filter(k=>S.tk[k.id]).length}];
 const gunEkle=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const GUNLER=Array.from({length:gunFark(PBAS,PSON)+1},(_,i)=>gunEkle(PBAS,i));
 const AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const HAFTA=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const kisaTarih=d=>+d.slice(8)+' '+AYLAR[+d.slice(5,7)-1];
@@ -1412,7 +1440,7 @@ function bugunView(){if(sub==='pl'||sub.indexOf('pl:')===0)return planView(sub.s
   const top=IZ.reduce((a,z)=>a+z.n(),0),yap=IZ.reduce((a,z)=>a+z.yap(),0);
   let h=gunKapak();
   const gn=Math.min(GUNLER.length,Math.max(1,gunFark(PBAS,t)+1));
-  h+=pcard('data-sub="pl"',gecikme()?'var(--r)':'var(--g)',IC.gun,'91 Günlük Plan',`Gün ${gn}/${GUNLER.length} · ${planDurum()}`,'');
+  h+=pcard('data-sub="pl"',gecikme()?'var(--r)':'var(--g)',IC.gun,GUNLER.length+' Günlük Plan',`Gün ${gn}/${GUNLER.length} · ${planDurum()}`,'');
   const oz=gorevOzet();h+=`<h2>Bugünün Planı${oz.n?' · '+oz.y+'/'+oz.n:''}</h2>`;
   if(!G.length)h+='<p class="mut">Plan tamamlandı. Sınavda başarılar!</p>';
   else if(G.every(g=>g.ok))h+='<p class="mut"><b>Bugün tamam.</b> Gün takvimde işaretlendi.</p>';
@@ -1436,7 +1464,7 @@ function gunDetay(d){const t=today(),y=gunEkle(d,-1);let li='';
   return `<div class="cardx pldetay"><div style="width:100%"><b>${uzunTarih(d)} · Gün ${GUNLER.indexOf(d)+1}</b><span>${hal}</span><ul>${li}</ul>${d===t?'<span>Gecikme varsa güncel sayılar Bugün ekranındadır.</span>':''}</div></div>`}
 function planView(sec){const t=today();const d=GUNLER.includes(sec)?sec:GUNLER.includes(t)?t:PBAS;
   const tam=GUNLER.filter(g=>S.gt[g]).length;
-  let h=backBtn('')+`<h2>91 Günlük Plan</h2><p class="mut">${planDurum()} · ${tam} gün tamamlandı. Bir güne dokun, o günün işini gör.</p>`+gunDetay(d);
+  let h=backBtn('')+`<h2>${GUNLER.length} Günlük Plan</h2><p class="mut">${planDurum()} · ${tam} gün tamamlandı. Bir güne dokun, o günün işini gör.</p>`+gunDetay(d);
   const aylar={};GUNLER.forEach(g=>(aylar[g.slice(0,7)]=aylar[g.slice(0,7)]||[]).push(g));
   Object.values(aylar).forEach(gs=>{const bos=(new Date(gs[0]+'T12:00').getDay()+6)%7;
     h+=`<h2>${AYLAR[+gs[0].slice(5,7)-1]} ${gs[0].slice(0,4)}</h2><div class="takvim">${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(x=>`<em>${x}</em>`).join('')}${'<i></i>'.repeat(bos)}`;
@@ -1444,7 +1472,7 @@ function planView(sec){const t=today();const d=GUNLER.includes(sec)?sec:GUNLER.i
   h+='<p class="mut takacik"><s class="tam"></s>Tamam <s class="yarim"></s>Yarım <s class="kacti"></s>Çalışılmadı · D = deneme günü</p>';
   h+=`<p class="mut">Günlük sınav bölümü ${kisaTarih(SINAVBAS)} günü, gramer bittikten sonra başlar.</p><h2>Bitiş Hedefleri</h2>`;
   IZ.forEach(z=>{const n=z.n(),y=z.yap();h+=`<div class="cardx"><div style="width:100%"><b>${z.ad}: ${y} / ${n}</b><div class="timer"><i style="width:${(100*y/Math.max(1,n)).toFixed(1)}%;background:var(--g)"></i></div><span>Bitiş: ${kisaTarih(z.son)} · bugün sonunda en az ${beklenen(z,t)}</span></div></div>`});
-  h+='<p class="mut" style="padding-bottom:32px">8–27 Şubat yeni ders yok: tekrar, son denemeler ve zayıf noktalar.</p>';
+  const sd=gunEkle(IZ.find(z=>z.id==='w').son,1);if(sd<=PSON)h+=`<p class="mut" style="padding-bottom:32px">${kisaTarih(sd)} – ${kisaTarih(PSON)} yeni ders yok: tekrar, son denemeler ve zayıf noktalar.</p>`;
   return h}
 
 /* ---------- Beceri modeli: kişiye göre uyum (1. adım, yapay zekâsız) ----------
@@ -1516,6 +1544,19 @@ function bcView(){const R=bDurum(),sira=bSira(R),bak=sira.filter(r=>r.n>=1);
   Object.entries(gr).forEach(([g,l])=>{h+=`<h2>${esc(g)}</h2>`;
     l.forEach(r=>{h+=`<div class="zsat"><span class="zust"><b>${esc(r.ad)}</b><b>${r.n>=1?'%'+bYuzde(r.m):'–'}</b></span>${zCubuk(r.n>=1?100*r.m:0)}<small>${r.n>=1?Math.round(r.n)+' soruya göre':'Henüz soru yok'}${r.w>=.5?' · sınavda ~'+virgul(Math.round(r.w*2)/2)+' soru':''}</small></div>`})});
   return h}
+
+/* ---------- Seviye testi: her gramer ünitesinden 1 soru + 4 akademik kelime ----------
+   Ders ATLATMAZ (sahip kararı 6 Ara): doğru bilinen ünite sona alınır, gerisi kendi sırasında öne. Yanlışlar
+   Yanlışlarım'a düşmez, tekrar sorulmaz; cevaplar beceri kaydına girer. S.sv={bas, u:{ünite:1/0}, bitti}. */
+function svBasla(){const items=[],gm={};D.g.forEach(l=>(gm[l.u]=gm[l.u]||[]).push(l));
+  Object.keys(gm).map(Number).sort((a,b)=>a-b).forEach(u=>{const ad=[];gm[u].forEach(l=>l.qs.forEach((q,i)=>{if(q.k==='mc')ad.push('g:'+l.u+':'+l.l+':'+i)}));
+    const k=pick(ad,1)[0],it=k&&fromRef(k);if(it){it.mk=k;it.sv=u;items.push(it)}});
+  pick(W.filter(w=>/^AWL/.test(w.g||'')),4).forEach(w=>{const it=mEnTr(w);if(it){delete it.wid;it.mk='v:'+w.id;items.push(it)}});
+  S.sv={bas:today(),u:{}};save();runLesson({key:'',title:'Seviye Testi',items:items,hearts:false,kind:'sv'})}
+function svCevap(ex,ok){if(S.sv&&ex.sv)S.sv.u[ex.sv]=ok?1:0}
+function svBitir(){if(!S.sv)return;const us=T.g.map(u=>u.lessons[0].l.u),bil=us.filter(u=>S.sv.u[u]===1);
+  S.sira={g:us.filter(u=>S.sv.u[u]!==1).sort((a,b)=>a-b).concat(bil.sort((a,b)=>a-b))};S.sv.bitti=today();T=buildTracks();
+  setTimeout(()=>toast(bil.length?bil.length+' gramer ünitesini biliyorsun, sona alındı. Hiçbir ders atlanmadı.':'Gramer dersleri baştan, sırasıyla gelecek.'),400)}
 
 /* ---------- başlat ---------- */
 T=buildTracks();load();render();girisAc();initDb();
