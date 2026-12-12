@@ -248,6 +248,14 @@ details summary{font-weight:800;color:var(--bd)}details .pass{font-size:16px;mar
 .note h3{font:800 18px var(--fh);margin:18px 0 6px}.note h3:first-child{margin-top:0}.note p{margin:0 0 9px}.note .li{padding-left:16px;position:relative;margin:0 0 6px}.note .li::before{content:'•';position:absolute;left:2px}
 .note .orn{background:var(--card);border-left:4px solid var(--b);border-radius:6px;padding:8px 10px;margin:6px 0 9px}.note .orn small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
 .mut{color:var(--mut);font-weight:600;font-size:15px}
+.okara{width:100%;box-sizing:border-box;font-family:inherit;font-weight:600;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);margin:6px 0 8px}
+.okgiz{display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px;margin:4px 0 12px}
+.oku h3{display:flex;justify-content:space-between;font:800 15px var(--fh);color:var(--mut);margin:18px 0 6px}.oku h3 small{font-weight:800}
+.oku h3 .okc{font:800 13px var(--fh);color:var(--gd);background:var(--gl);border:0;border-radius:10px;padding:4px 10px;margin-left:auto;cursor:pointer}.oku h3 small{margin-left:8px}
+.okr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.okr b{font-weight:800;overflow-wrap:anywhere}.okr span{color:var(--mut);font-weight:600;overflow-wrap:anywhere}
+.okr i{font-style:normal;font-weight:800;font-size:13px;color:var(--mut);background:var(--card);border-radius:8px;padding:2px 7px}.okr i.tm{color:var(--gd);background:var(--gl)}
+#okliste.gizli .okr{cursor:pointer}#okliste.gizli .okr span{color:transparent;background:var(--card);border-radius:6px}#okliste.gizli .okr.ac span{color:var(--mut);background:none}
 .back{border:0;background:none;color:var(--mut);font:800 15px var(--fh);padding:14px 0 0}
 .sayac{margin-top:16px;border:2px solid var(--edge);border-radius:14px;background:var(--acl);box-shadow:0 5px 0 var(--sh);padding:12px 14px;display:flex;align-items:baseline;gap:10px}.sayac b{font:800 40px var(--fh)}.sayac span{font-weight:800;color:var(--mut)}
 .cardx.ok{background:var(--gl)}
@@ -523,7 +531,7 @@ function pathView(k){
       g+=`<div class="kutu ${st}" data-lesson="${k}:${idx}" role="button" tabindex="0" aria-label="${esc(l.name)}"><i>${locked&&k!=='w'?IC.lock:j+1}</i>${dots}<b>${esc(l.name)}</b></div>`});
     html+=`<section class="unit"><div class="uh"><div class="uk"><small>${esc(u.title)}</small><b>${esc(u.sub)}</b></div><div class="ucount"><b>${doneN}</b>/${m}</div></div><div class="iz${k==='w'?'':' genis'}">${g}</div></section>`});
   html+=`<p style="text-align:center;color:var(--mut);padding:18px 0 40px">${cur>=fl.length?'Bu yolu bitirdin. Tebrikler!':fl.length-cur+' ders kaldı'}</p>`;
-  return yolKapak(k)+html}
+  return yolKapak(k)+(k==='w'?okKart():'')+html}
 function practiceView(){
   if(sub==='tk')return tkView();if(sub.indexOf('tk:')===0)return tkPage(sub.slice(3));if(sub==='yl')return ylView();if(sub==='dn')return dnView();if(sub==='zn')return znView();if(sub==='bc')return bcView();if(sub.indexOf('dx:')===0)return dxView(sub.slice(3));
   const has=doneWords().length>=4;
@@ -560,13 +568,13 @@ function profileView(){
   <div id="bkbox"></div>
   <div class="row"><span>İlerlemeyi Sıfırla</span><div class="seg"><button id="reset" class="">Sıfırla</button></div></div>`}
 function render(){document.body.dataset.tab=tab;gunKaydet();topBar();navBar();const m=$('#main');const sc=m.scrollTop;
-  if(tab==='b')m.innerHTML=bugunView();else if(tab==='w'||tab==='g'||tab==='r')m.innerHTML=pathView(tab);else if(tab==='p')m.innerHTML=practiceView();else m.innerHTML=profileView();
+  if(tab==='b')m.innerHTML=bugunView();else if(tab==='w'&&sub==='ok')m.innerHTML=okView();else if(tab==='w'||tab==='g'||tab==='r')m.innerHTML=pathView(tab);else if(tab==='p')m.innerHTML=practiceView();else m.innerHTML=profileView();
   m.scrollTop=sc;
 }
 function goSub(v){sus();sub=v;render();$('#main').scrollTop=0}
 function goTab(t){sus();tab=t;sub='';render();const m=$('#main');m.scrollTop=0;m.classList.remove('gec');void m.offsetWidth;m.classList.add('gec');const c=$('#main .kutu.cur');if(c&&c.scrollIntoView)c.scrollIntoView({block:'center'})}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tab],[data-lesson],[data-prac],[data-sub],[data-yl],[data-oz],[data-run],[data-today],[data-rep],[data-opt],[data-hiz],#sesdene,[data-profil],#reset,#bkout,#bkin,#bkok');if(!t||$('#lesson').classList.contains('on'))return;
+  const t=e.target.closest('[data-tab],[data-lesson],[data-prac],[data-sub],[data-yl],[data-oz],[data-run],[data-today],[data-rep],[data-opt],[data-hiz],#sesdene,[data-profil],#reset,#bkout,#bkin,#bkok');if(!t||t===document.body||$('#lesson').classList.contains('on'))return;
   if(t.dataset.tab)return goTab(t.dataset.tab);
   if(t.dataset.profil)return t.dataset.profil==='hedef'?girisAc('hedef'):t.dataset.profil==='sv'?svBasla():girisAc('duzenle');
   if(t.dataset.lesson){const [k,i]=t.dataset.lesson.split(':');return openLesson(k,+i)}
@@ -620,6 +628,7 @@ function practice(id){
   else if(id==='scr'){items=ok(pick(dw,16).map(scrOf)).slice(0,10);title='Harf Karıştırma'}
   else if(id==='lis'){items=pick(dw,10).map(w=>typeListen(w));title='Dinle ve Yaz'}
   else if(id==='speed')return speedRound(dw);
+  else if(id==='ok'||id.indexOf('ok:')===0){const r=okAntrenman(id.slice(3));if(!r)return;items=r[0];title=r[1]}
   else if(id==='yok'){items=pick(D.y.map((q,i)=>i),12).map(yItem);title='YÖKDİL Tarzı'}
   if(!items.length){toast('Bu alıştırma için içerik yok');return}
   runLesson({key:'',title:title,items:items,hearts:false,kind:'p'})}
@@ -874,6 +883,33 @@ function migrate(){delete S.xp;delete S.dayXp;delete S.goal;delete S.day;S.yl=S.
   if(!(S.v>=2)){(S.mist||[]).forEach(r=>{S.yl[r]=S.yl[r]||{d:[],t:today()}});Object.keys(S.wst||{}).forEach(i=>{if(S.wst[i].w>0&&WB[i])S.yl['v:'+i]=S.yl['v:'+i]||{d:[],t:today()}});S.mist=[];S.v=2}
   if(!S.hedef&&ilerlemeVar()&&S.first&&S.first<='2026-12-06')S.hedef=Object.assign({},SAHIP);
   planKur();T=buildTracks()}
+/* ---------- Öğrendiğim Kelimeler: biten kelime derslerinin kelimeleri, ünite ünite ---------- */
+/* antrenman: zayıf olan önce (tekrar basamağı düşük, yanlışı çok), biraz da rastgele; ünite verilirse yalnız o ünite */
+const OKN=12;
+function okAntrenman(u){let ws=[];const g=okGrup();
+  if(u!==''){const x=g.find(e=>T.w.indexOf(e[0])===+u);if(x)ws=x[1].slice()}else g.forEach(e=>ws.push(...e[1]));
+  if(ws.length<4){toast('Antrenman için en az 4 kelime gerekir');return null}
+  const zay=w=>{const r=S.srs[w.id],s=S.wst[w.id]||{c:0,w:0};return (ARA.length-(r?r[0]:0))+2*s.w-.5*s.c+Math.random()*2};
+  const sec=ws.length<=OKN?shuffle(ws):shuffle(ws.map(w=>[w,zay(w)]).sort((a,b)=>b[1]-a[1]).slice(0,OKN).map(a=>a[0]));
+  const it=wordMix(sec,Math.min(18,sec.length*2));
+  return [it,u!==''?'Antrenman: '+(T.w[u].sub||T.w[u].title):'Kelime Antrenmanı']}
+function okGrup(){const g=[],gor=new Set();T.w.forEach(u=>{const ws=[];u.lessons.forEach(l=>{if(l.kind==='w'&&S.done[l.key])l.ids.forEach(i=>{if(WB[i]&&!gor.has(i)){gor.add(i);ws.push(WB[i])}})});if(ws.length)g.push([u,ws])});return g}
+const okKart=()=>{const n=okGrup().reduce((a,g)=>a+g[1].length,0);return pcard('data-sub="ok"','var(--g)',IC.kel,'Öğrendiğim Kelimeler',n?'Biten derslerdeki kelimeler · ara, Türkçeyi gizle':'Bir kelime dersi bitirince açılır',n)};
+function okView(){const gr=okGrup(),n=gr.reduce((a,g)=>a+g[1].length,0);
+  let h=backBtn('')+'<h2>Öğrendiğim Kelimeler</h2>';
+  if(!n)return h+'<p class="mut">Bir kelime dersini bitirince o dersin kelimeleri burada görünür.</p>';
+  h+=`<button class="btn" data-prac="ok" style="margin:8px 0 4px">Antrenman Yap (${Math.min(OKN,n)} kelime, zayıflar önce)</button>`;
+  h+=`<p class="mut">${n} kelime. Sağdaki sayı, aralıklı tekrarda kaç basamak geçtiğini gösterir (5/5 = tamamlandı).</p>
+  <input id="okara" class="okara" type="search" placeholder="Ara: İngilizce ya da Türkçe" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <label class="okgiz"><input type="checkbox" id="okgiz"${S.opt.okgiz?' checked':''}> Türkçeyi gizle (kelimeye dokununca açılır)</label><div id="okliste" class="${S.opt.okgiz?'gizli':''}">`;
+  gr.forEach(([u,ws])=>{h+=`<section class="oku"><h3>${esc(u.title)} · ${esc(u.sub)}<button class="okc" data-prac="ok:${T.w.indexOf(u)}">Çalış</button><small>${ws.length}</small></h3>`+ws.map(w=>{const r=S.srs[w.id],b=r?r[0]:0;
+    return `<div class="okr" data-ara="${esc((w.en+' '+w.tr).toLocaleLowerCase('tr'))}"><b>${esc(w.en)}</b><span>${esc(w.tr)}</span><i class="${b>=ARA.length?'tm':''}">${b}/${ARA.length}</i></div>`}).join('')+'</section>'});
+  return h+'<p class="mut" id="okyok" hidden>Bu aramayla eşleşen kelime yok.</p></div>'}
+document.addEventListener('input',e=>{if(e.target.id!=='okara')return;const q=e.target.value.trim().toLocaleLowerCase('tr');let v=0;
+  document.querySelectorAll('#okliste .oku').forEach(s=>{let k=0;s.querySelectorAll('.okr').forEach(r=>{const g=!q||r.dataset.ara.includes(q);r.hidden=!g;if(g)k++});s.hidden=!k;v+=k});
+  const y=document.getElementById('okyok');if(y)y.hidden=v>0});
+document.addEventListener('change',e=>{if(e.target.id!=='okgiz')return;S.opt.okgiz=e.target.checked?1:0;save();const l=document.getElementById('okliste');if(l){l.classList.toggle('gizli',!!S.opt.okgiz);l.querySelectorAll('.okr.ac').forEach(r=>r.classList.remove('ac'))}});
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#okliste.gizli .okr');if(r)r.classList.toggle('ac')});
 /* ---------- deneme sınavları ve bölüm alıştırması ---------- */
 const SEC=[['A','Kelime ve Dil Bilgisi'],['CZ','Cloze Test'],['C','Cümle Tamamlama'],['EN','İngilizce → Türkçe Çeviri'],['TR','Türkçe → İngilizce Çeviri'],['PT','Paragraf Tamamlama'],['BZ','Akışı Bozan Cümle'],['RD','Okuma Parçaları']];
 const secName=c=>(SEC.find(s=>s[0]===c)||['',''])[1];
