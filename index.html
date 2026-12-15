@@ -135,7 +135,7 @@
 </style>
 <style>
 /* Ay görünümü: sık kutu ızgarası, düz renkler, koyu alt menü. */
-:root{color-scheme:light;--bg:#ffffff;--card:#eef4f3;--fg:#0e2a2b;--mut:#51696a;--line:#dde8e7;--g:#00805c;--gd:#006447;--gl:#d3f5e8;--b:#0b6e6e;--bd:#0b6e6e;--bl:#d8eeec;--k:#0b6e6e;--kl:#d8eeec;--r:#d92d3c;--rd:#a81b28;--rl:#ffe1e4;--y:#ffbe0b;--yd:#7a5600;--yl:#ffefbf;--lock:#dde8e7;--lockd:#c3d6d4;--onx:#ffffff;--ana:#0b6e6e;--onana:#ffffff;--hi:#ff9f1c;--hit:#2b1700;--nv:#0e2a2b;--nvt:#a9c4c3;--t1:#d8eeec;--t2:#ffedd2;--t3:#e3effa;--t4:#f6e3ee;--edge:transparent;--sh:transparent;--rk:10px;--rb:10px;
+:root{color-scheme:light;--bg:#ffffff;--card:#edf3f5;--fg:#14313a;--mut:#4d6670;--line:#dbe5e8;--g:#00805c;--gd:#006447;--gl:#d3f5e8;--b:#22505D;--bd:#22505D;--bl:#dce8eb;--k:#22505D;--kl:#dce8eb;--r:#d92d3c;--rd:#a81b28;--rl:#ffe1e4;--y:#ffbe0b;--yd:#7a5600;--yl:#ffefbf;--lock:#dbe5e8;--lockd:#c0d1d6;--onx:#ffffff;--ana:#22505D;--onana:#ffffff;--hi:#ff9f1c;--hit:#2b1700;--nv:#14313a;--nvt:#a7bec5;--t1:#dce8eb;--t2:#ffedd2;--t3:#e3effa;--t4:#f6e3ee;--edge:transparent;--sh:transparent;--rk:10px;--rb:10px;
 --fh:system-ui,-apple-system,'Segoe UI',sans-serif;--fb:system-ui,-apple-system,'Segoe UI',sans-serif}
 body{--ac:var(--ana);--acl:var(--bl);--on:var(--onana)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -255,7 +255,7 @@ details summary{font-weight:800;color:var(--bd)}details .pass{font-size:16px;mar
 .okr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
 .okr b{font-weight:800;overflow-wrap:anywhere}.okr span{color:var(--mut);font-weight:600;overflow-wrap:anywhere}
 .okr i{font-style:normal;font-weight:800;font-size:13px;color:var(--mut);background:var(--card);border-radius:8px;padding:2px 7px}.okr i.tm{color:var(--gd);background:var(--gl)}
-.oks{font:900 16px var(--fh);width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--mut);cursor:pointer;padding:0}.oks.on{background:#22505D;border-color:#22505D;color:#fff}.btn.oki{background:#22505D;color:#fff}
+.oks{font:900 16px var(--fh);width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--mut);cursor:pointer;padding:0}.oks.on{background:var(--r);border-color:var(--r);color:#fff}
 #okliste.gizli .okr{cursor:pointer}#okliste.gizli .okr span{color:transparent;background:var(--card);border-radius:6px}#okliste.gizli .okr.ac span{color:var(--mut);background:none}
 .back{border:0;background:none;color:var(--mut);font:800 15px var(--fh);padding:14px 0 0}
 .sayac{margin-top:16px;border:2px solid var(--edge);border-radius:14px;background:var(--acl);box-shadow:0 5px 0 var(--sh);padding:12px 14px;display:flex;align-items:baseline;gap:10px}.sayac b{font:800 40px var(--fh)}.sayac span{font-weight:800;color:var(--mut)}
@@ -1360,7 +1360,7 @@ function tkView(){tkGeri='tk';let h=backBtn('')+'<h2>Soru Tipi Taktikleri</h2><p
 function tkPage(id){const k=tkBy(id);if(!k)return tkView();
   return backBtn(tkGeri)+`<h2>${esc(k.name)}</h2><p class="mut">${k.no}</p><div class="note">${md(k.note)}</div><button class="btn" data-prac="tk:${id}" style="margin:18px 0 32px">Soruları Çöz (${k.qs.length} soru)</button>`}
 /* ---------- giriş kapağı, profil ve bölüm kapakları ---------- */
-const AVR=[['Turuncu','#ff9f1c','#2b1700'],['Yeşil','#0b6e6e','#ffffff'],['Mavi','#3b5bdb','#ffffff'],['Mor','#7048a8','#ffffff'],['Koyu','#0e2a2b','#ffffff']];
+const AVR=[['Turuncu','#ff9f1c','#2b1700'],['Petrol','#22505D','#ffffff'],['Mavi','#3b5bdb','#ffffff'],['Mor','#7048a8','#ffffff'],['Koyu','#14313a','#ffffff']];
 const adi=()=>String(S.ad||'').trim();
 const basHarf=n=>(String(n||'').trim().charAt(0)||'?').toLocaleUpperCase('tr');
 function avatar(cls,ad,r){const c=AVR[r!=null?r:S.renk]||AVR[0];return `<span class="av ${cls||''}" style="background:${c[1]};color:${c[2]}" aria-hidden="true">${esc(basHarf(ad!=null?ad:adi()))}</span>`}
@@ -1369,7 +1369,7 @@ const selam=()=>{const h=new Date().getHours();return h>=5&&h<11?'Günaydın':h>
 const seri=()=>S.last===today()||S.last===dayAgo(1)?S.streak:0;
 const kalanGun=()=>Math.max(0,gunFark(today(),hedef().sinav));
 const tarihYaz=t=>t?new Date(t+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const LOGO='<svg class="logo" width="112" height="112" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 4 108.500 32v56L60 116 11.500 88V32z" fill="#0e2a2b" stroke="#0e2a2b" stroke-width="6" stroke-linejoin="round"/><path d="M51 30h18M54 31v21L36 82a5 5 0 0 0 4.300 7.500h39.400A5 5 0 0 0 84 82L66 52V31" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 69h26l8 14.500H39z" fill="#ff9f1c"/></svg>';
+const LOGO='<svg class="logo" width="112" height="112" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 4 108.500 32v56L60 116 11.500 88V32z" fill="#14313a" stroke="#14313a" stroke-width="6" stroke-linejoin="round"/><path d="M51 30h18M54 31v21L36 82a5 5 0 0 0 4.300 7.500h39.400A5 5 0 0 0 84 82L66 52V31" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 69h26l8 14.500H39z" fill="#ff9f1c"/></svg>';
 const altigen=(x,y,r)=>'M'+[0,1,2,3,4,5].map(i=>(x+r*Math.sin(i*Math.PI/3)).toFixed(1)+' '+(y-r*Math.cos(i*Math.PI/3)).toFixed(1)).join('L')+'z';
 const DESEN=(()=>{const h=[[42,62,34],[101,28,34],[330,96,46],[370,165,26],[24,285,26],[70,310,26],[318,318,38],[250,18,18]];
   return `<svg class="desen" viewBox="0 0 390 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3">${h.map(a=>`<path d="${altigen(...a)}"/>`).join('')}<path d="M330 142v32M101 62v26M250 36l22 28"/></g><g fill="currentColor"><circle cx="101" cy="92" r="6"/><circle cx="274" cy="68" r="6"/><circle cx="330" cy="178" r="5"/><circle cx="196" cy="338" r="4"/></g></svg>`})();
@@ -1387,7 +1387,7 @@ function girisAc(ekran){
   el.className='';$('#app').inert=true;girisCiz();
 }
 function girisCiz(){
-  const el=$('#giris');temaRengi('#0b6e6e');
+  const el=$('#giris');temaRengi('#22505D');
   const ust=`<div class="gk-ust">${DESEN}${LOGO}<h1>YÖKDİL Yolu</h1><p>Fen Bilimleri İngilizcesi${S.hedef||ilerlemeVar()?' · '+tarihYaz(hedef().sinav):''}</p></div>`;
   if(G.ekran==='kapak')el.innerHTML=ust+`<div class="gk-alt">
     <div class="gk-kim">${avatar('buyuk')}<div><small>${selam()}</small><b>${esc(adi())}</b></div></div>
