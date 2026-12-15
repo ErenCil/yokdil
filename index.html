@@ -440,7 +440,9 @@ function sus(){clearTimeout(sayT);try{AU.pause()}catch(e){}if(TTS){try{speechSyn
 const sesN=t=>String(t).replace(/_{3,}|-{3,}/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
 let SESM=null;const sesId=t=>{if(!SESM){SESM={};W.forEach(w=>{if(w.ex)SESM[sesN(w.ex)]=w.id+'e'});W.forEach(w=>{SESM[sesN(w.en)]=w.id})}return SESM[sesN(t)]};
 const AU=typeof Audio!=='undefined'?new Audio():{pause(){},play(){return Promise.reject()}};
-function say(t){sus();const id=sesId(t);
+/* listede olmayan kelime: ses/k/<anahtar>.m4a (ses/topla.py ile aynı kural) */
+const kAnahtar=t=>{const k=String(t).replace(/_{3,}|-{3,}/g,' ').replace(/\s+/g,' ').toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g,'').replace(/[^a-z0-9]+/g,'_');return k&&k.length<=60?'k/'+k:''};
+function say(t){sus();const id=sesId(t)||sesId(String(t).toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g,''))||kAnahtar(t);
   if(id){let bitti=0;const yedek=()=>{if(!bitti){bitti=1;cihazSay(t)}};try{AU.onerror=yedek;AU.src='ses/'+id+'.m4a';AU.playbackRate=(S.opt.hiz||0.95)/0.95;const p=AU.play();if(p&&p.catch)p.catch(e=>{if(!e||e.name!=='AbortError')yedek()});return}catch(e){}}
   cihazSay(t)}
 function cihazSay(t){if(!TTS)return;try{if(TTS)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/_{3,}|-{3,}/g,' '));const v=sesSec();u.lang=v?v.lang:'en-US';u.rate=S.opt.hiz||0.95;if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
