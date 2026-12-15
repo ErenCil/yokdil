@@ -252,9 +252,10 @@ details summary{font-weight:800;color:var(--bd)}details .pass{font-size:16px;mar
 .okgiz{display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px;margin:4px 0 12px}
 .oku h3{display:flex;justify-content:space-between;font:800 15px var(--fh);color:var(--mut);margin:18px 0 6px}.oku h3 small{font-weight:800}
 .oku h3 .okc{font:800 13px var(--fh);color:var(--gd);background:var(--gl);border:0;border-radius:10px;padding:4px 10px;margin-left:auto;cursor:pointer}.oku h3 small{margin-left:8px}
-.okr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.okr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
 .okr b{font-weight:800;overflow-wrap:anywhere}.okr span{color:var(--mut);font-weight:600;overflow-wrap:anywhere}
 .okr i{font-style:normal;font-weight:800;font-size:13px;color:var(--mut);background:var(--card);border-radius:8px;padding:2px 7px}.okr i.tm{color:var(--gd);background:var(--gl)}
+.oks{font:900 16px var(--fh);width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--mut);cursor:pointer;padding:0}.oks.on{background:#22505D;border-color:#22505D;color:#fff}.btn.oki{background:#22505D;color:#fff}
 #okliste.gizli .okr{cursor:pointer}#okliste.gizli .okr span{color:transparent;background:var(--card);border-radius:6px}#okliste.gizli .okr.ac span{color:var(--mut);background:none}
 .back{border:0;background:none;color:var(--mut);font:800 15px var(--fh);padding:14px 0 0}
 .sayac{margin-top:16px;border:2px solid var(--edge);border-radius:14px;background:var(--acl);box-shadow:0 5px 0 var(--sh);padding:12px 14px;display:flex;align-items:baseline;gap:10px}.sayac b{font:800 40px var(--fh)}.sayac span{font-weight:800;color:var(--mut)}
@@ -912,7 +913,12 @@ function koView(){const K=D.ko||[],ok=S.ko||{};
 /* ---------- Öğrendiğim Kelimeler: biten kelime derslerinin kelimeleri, ünite ünite ---------- */
 /* antrenman: zayıf olan önce (tekrar basamağı düşük, yanlışı çok), biraz da rastgele; ünite verilirse yalnız o ünite */
 const OKN=12;
+/* işaretliler (S.isr, ünlem): kullanıcının "şansla biliyorum" dediği kelimeler; her seferinde hepsi, karışık */
+const isrIds=()=>{const o=S.isr||{};return okGrup().flatMap(e=>e[1]).filter(w=>o[w.id])};
+const isrBtn=()=>{const n=isrIds().length;return n?`<button class="btn oki" id="okisr" data-prac="ok:i" style="margin:4px 0">İşaretlilerimi Çalış (${n} kelime)</button>`:'<span id="okisr"></span>'};
 function okAntrenman(u){let ws=[];const g=okGrup();
+  if(u==='i'){ws=isrIds();if(!ws.length){toast('Önce listede kelimelerin yanındaki ! işaretine dokun');return null}
+    return [wordMix(ws,Math.min(30,ws.length*2)),'İşaretli Kelimeler']}
   if(u!==''){const x=g.find(e=>T.w.indexOf(e[0])===+u);if(x)ws=x[1].slice()}else g.forEach(e=>ws.push(...e[1]));
   if(ws.length<4){toast('Antrenman için en az 4 kelime gerekir');return null}
   const zay=w=>{const r=S.srs[w.id],s=S.wst[w.id]||{c:0,w:0};return (ARA.length-(r?r[0]:0))+2*s.w-.5*s.c+Math.random()*2};
@@ -926,17 +932,21 @@ function okView(){const gr=okGrup(),n=gr.reduce((a,g)=>a+g[1].length,0);
   if(!n)return h+'<p class="mut">Bir kelime dersini bitirince o dersin kelimeleri burada görünür.</p>';
   h+=koKart(1);
   h+=`<button class="btn" data-prac="ok" style="margin:8px 0 4px">Antrenman Yap (${Math.min(OKN,n)} kelime, zayıflar önce)</button>`;
-  h+=`<p class="mut">${n} kelime. Sağdaki sayı, aralıklı tekrarda kaç basamak geçtiğini gösterir (5/5 = tamamlandı).</p>
+  h+=isrBtn();
+  h+=`<p class="mut">${n} kelime. Şansla bildiğin kelimelerin yanındaki <b>!</b> işaretine dokun; hepsini "İşaretlilerimi Çalış" ile karışık tekrar edersin. Sağdaki sayı, aralıklı tekrarda kaç basamak geçtiğini gösterir (5/5 = tamamlandı).</p>
   <input id="okara" class="okara" type="search" placeholder="Ara: İngilizce ya da Türkçe" autocomplete="off" autocapitalize="off" spellcheck="false">
   <label class="okgiz"><input type="checkbox" id="okgiz"${S.opt.okgiz?' checked':''}> Türkçeyi gizle (kelimeye dokununca açılır)</label><div id="okliste" class="${S.opt.okgiz?'gizli':''}">`;
   gr.forEach(([u,ws])=>{h+=`<section class="oku"><h3>${esc(u.title)} · ${esc(u.sub)}<button class="okc" data-prac="ok:${T.w.indexOf(u)}">Çalış</button><small>${ws.length}</small></h3>`+ws.map(w=>{const r=S.srs[w.id],b=r?r[0]:0;
-    return `<div class="okr" data-ara="${esc((w.en+' '+w.tr).toLocaleLowerCase('tr'))}"><b>${esc(w.en)}</b><span>${esc(w.tr)}</span><i class="${b>=ARA.length?'tm':''}">${b}/${ARA.length}</i></div>`}).join('')+'</section>'});
+    return `<div class="okr" data-ara="${esc((w.en+' '+w.tr).toLocaleLowerCase('tr'))}"><b>${esc(w.en)}</b><span>${esc(w.tr)}</span><i class="${b>=ARA.length?'tm':''}">${b}/${ARA.length}</i><button class="oks${(S.isr||{})[w.id]?' on':''}" data-isr="${esc(w.id)}" aria-label="İşaretle">!</button></div>`}).join('')+'</section>'});
   return h+'<p class="mut" id="okyok" hidden>Bu aramayla eşleşen kelime yok.</p></div>'}
 document.addEventListener('input',e=>{if(e.target.id!=='okara')return;const q=e.target.value.trim().toLocaleLowerCase('tr');let v=0;
   document.querySelectorAll('#okliste .oku').forEach(s=>{let k=0;s.querySelectorAll('.okr').forEach(r=>{const g=!q||r.dataset.ara.includes(q);r.hidden=!g;if(g)k++});s.hidden=!k;v+=k});
   const y=document.getElementById('okyok');if(y)y.hidden=v>0});
 document.addEventListener('change',e=>{if(e.target.id!=='okgiz')return;S.opt.okgiz=e.target.checked?1:0;save();const l=document.getElementById('okliste');if(l){l.classList.toggle('gizli',!!S.opt.okgiz);l.querySelectorAll('.okr.ac').forEach(r=>r.classList.remove('ac'))}});
-document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#okliste.gizli .okr');if(r)r.classList.toggle('ac')});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-isr]');
+  if(t){e.stopPropagation();const o=S.isr||(S.isr={}),id=t.dataset.isr;if(o[id])delete o[id];else o[id]=1;save();t.classList.toggle('on',!!o[id]);
+    const b=document.getElementById('okisr');if(b)b.outerHTML=isrBtn();return}
+  const r=e.target.closest&&e.target.closest('#okliste.gizli .okr');if(r)r.classList.toggle('ac')});
 /* ---------- Karışan Kelimeler: benzer kelime grupları (ek/kk); önce fark notu, sonra boşluklu sorular; yanlış ref c:<grup>:<i> ---------- */
 const KK=()=>D.kk||[];
 function kkq(g,i){const q=g.qs[i];const right=q.o[q.a];const o=shuffle(q.o);return{t:'mc',q:q.q,o:o,a:o.indexOf(right),x:q.x,ref:'c:'+g.id+':'+i,sub:'Boşluğa uygun kelimeyi seç',tap:1,trans:q.t}}
