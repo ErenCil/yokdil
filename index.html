@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Yökdil Yolu</title>
+<title>Yökdil</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Yökdil Yolu">
+<meta name="apple-mobile-web-app-title" content="Yökdil">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
@@ -1399,7 +1399,7 @@ function girisAc(ekran){
 }
 function girisCiz(){
   const el=$('#giris');temaRengi('#22505D');
-  const ust=`<div class="gk-ust">${DESEN}${LOGO}<h1>Yökdil Yolu</h1><p>Fen Bilimleri İngilizcesi${S.hedef||ilerlemeVar()?' · '+tarihYaz(hedef().sinav):''}</p></div>`;
+  const ust=`<div class="gk-ust">${DESEN}${LOGO}<h1>YÖKDİL Yolu</h1><p>Fen Bilimleri İngilizcesi${S.hedef||ilerlemeVar()?' · '+tarihYaz(hedef().sinav):''}</p></div>`;
   if(G.ekran==='kapak')el.innerHTML=ust+`<div class="gk-alt">
     <div class="gk-kim">${avatar('buyuk')}<div><small>${selam()}</small><b>${esc(adi())}</b></div></div>
     <div class="gk-uc"><div><b>${kalanGun()}</b><span>Gün Kaldı</span></div><div><b>${seri()}</b><span>Gün Serisi</span></div><div><b>${gorevOzet().n?gorevOzet().y+'/'+gorevOzet().n:'—'}</b><span>Bugünkü Görev</span></div></div>
