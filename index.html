@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>YÖKDİL Yolu</title>
+<title>Yökdil Yolu</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="YÖKDİL Yolu">
+<meta name="apple-mobile-web-app-title" content="Yökdil Yolu">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
@@ -1380,7 +1380,7 @@ const selam=()=>{const h=new Date().getHours();return h>=5&&h<11?'Günaydın':h>
 const seri=()=>S.last===today()||S.last===dayAgo(1)?S.streak:0;
 const kalanGun=()=>Math.max(0,gunFark(today(),hedef().sinav));
 const tarihYaz=t=>t?new Date(t+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const LOGO='<svg class="logo" width="112" height="112" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 4 108.500 32v56L60 116 11.500 88V32z" fill="#14313a" stroke="#14313a" stroke-width="6" stroke-linejoin="round"/><path d="M51 30h18M54 31v21L36 82a5 5 0 0 0 4.300 7.500h39.400A5 5 0 0 0 84 82L66 52V31" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 69h26l8 14.500H39z" fill="#ff9f1c"/></svg>';
+const LOGO='<svg class="logo" width="112" height="112" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#14313a"/><path d="M150 392H300Q362 392 362 330Q362 268 300 268H212Q150 268 150 206Q150 144 212 144H278" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="348" cy="144" r="34" fill="#f99f43"/><circle cx="150" cy="392" r="20" fill="#ffffff"/></svg>';
 const altigen=(x,y,r)=>'M'+[0,1,2,3,4,5].map(i=>(x+r*Math.sin(i*Math.PI/3)).toFixed(1)+' '+(y-r*Math.cos(i*Math.PI/3)).toFixed(1)).join('L')+'z';
 const DESEN=(()=>{const h=[[42,62,34],[101,28,34],[330,96,46],[370,165,26],[24,285,26],[70,310,26],[318,318,38],[250,18,18]];
   return `<svg class="desen" viewBox="0 0 390 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3">${h.map(a=>`<path d="${altigen(...a)}"/>`).join('')}<path d="M330 142v32M101 62v26M250 36l22 28"/></g><g fill="currentColor"><circle cx="101" cy="92" r="6"/><circle cx="274" cy="68" r="6"/><circle cx="330" cy="178" r="5"/><circle cx="196" cy="338" r="4"/></g></svg>`})();
@@ -1399,7 +1399,7 @@ function girisAc(ekran){
 }
 function girisCiz(){
   const el=$('#giris');temaRengi('#22505D');
-  const ust=`<div class="gk-ust">${DESEN}${LOGO}<h1>YÖKDİL Yolu</h1><p>Fen Bilimleri İngilizcesi${S.hedef||ilerlemeVar()?' · '+tarihYaz(hedef().sinav):''}</p></div>`;
+  const ust=`<div class="gk-ust">${DESEN}${LOGO}<h1>Yökdil Yolu</h1><p>Fen Bilimleri İngilizcesi${S.hedef||ilerlemeVar()?' · '+tarihYaz(hedef().sinav):''}</p></div>`;
   if(G.ekran==='kapak')el.innerHTML=ust+`<div class="gk-alt">
     <div class="gk-kim">${avatar('buyuk')}<div><small>${selam()}</small><b>${esc(adi())}</b></div></div>
     <div class="gk-uc"><div><b>${kalanGun()}</b><span>Gün Kaldı</span></div><div><b>${seri()}</b><span>Gün Serisi</span></div><div><b>${gorevOzet().n?gorevOzet().y+'/'+gorevOzet().n:'—'}</b><span>Bugünkü Görev</span></div></div>
