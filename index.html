@@ -606,8 +606,6 @@ function profileView(){
   <div class="row"><span>Günlük Tekrar Sınırı (Kelime)</span><div class="seg">${[40,60,100,150].map(g=>`<button data-rep="${g}" class="${S.opt.rep===g?'on':''}">${g}</button>`).join('')}</div></div>
   ${sesAyar()}
   <div class="row"><span>Ses Efektleri</span><div class="seg"><button data-opt="sound" class="${S.opt.sound?'on':''}">${S.opt.sound?'Açık':'Kapalı'}</button></div></div>
-  <div class="row"><span>Derslerde Dinleme Soruları${TTS?'':' (Bu Cihazda Yok)'}</span><div class="seg"><button data-opt="lq" class="${S.opt.lq&&TTS?'on':''}">${S.opt.lq&&TTS?'Açık':'Kapalı'}</button></div></div>
-  <div class="row"><span>Derslerde Yazma Soruları</span><div class="seg"><button data-opt="tq" class="${S.opt.tq?'on':''}">${S.opt.tq?'Açık':'Kapalı'}</button></div></div>
   <div class="row"><span>Tüm Dersleri Aç (Atla)</span><div class="seg"><button data-opt="unlock" class="${S.opt.unlock?'on':''}">${S.opt.unlock?'Açık':'Kapalı'}</button></div></div>
   <div class="row"><span>Uygulamayı Güncelle</span><div class="seg"><button data-yenile="1">Yenile</button></div></div>
   <div class="row"><span>İlerleme Yedeği</span><div class="seg"><button id="bkout">Kopyala</button><button id="bkin">Yükle</button></div></div>
@@ -931,7 +929,7 @@ function srsStart(){const due=srsDue(),n=Math.min(20,srsKalan(due.length));
 const gunFark=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const wordLessons=()=>flat(T.w).filter(l=>l.kind==='w');
 const kalanKelime=()=>wordLessons().filter(l=>!S.done[l.key]).reduce((n,l)=>n+l.ids.length,0);
-function migrate(){delete S.xp;delete S.dayXp;delete S.goal;delete S.day;S.yl=S.yl||{};S.ex=S.ex||{};S.tk=S.tk||{};S.srs=S.srs||{};S.gt=S.gt||{};if(!S.opt.r100){S.opt.rep=100;S.opt.r100=1}if(!S.first)S.first=today();
+function migrate(){S.opt.lq=0;S.opt.tq=0;/* derslerde dinleme/yazma kaldırıldı (sahip, 16 Ara) */delete S.xp;delete S.dayXp;delete S.goal;delete S.day;S.yl=S.yl||{};S.ex=S.ex||{};S.tk=S.tk||{};S.srs=S.srs||{};S.gt=S.gt||{};if(!S.opt.r100){S.opt.rep=100;S.opt.r100=1}if(!S.first)S.first=today();
   if(!(S.v>=2)){(S.mist||[]).forEach(r=>{S.yl[r]=S.yl[r]||{d:[],t:today()}});Object.keys(S.wst||{}).forEach(i=>{if(S.wst[i].w>0&&WB[i])S.yl['v:'+i]=S.yl['v:'+i]||{d:[],t:today()}});S.mist=[];S.v=2}
   if(!S.hedef&&ilerlemeVar()&&S.first&&S.first<='2026-12-06')S.hedef=Object.assign({},SAHIP);
   planKur();T=buildTracks()}
