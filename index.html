@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yökdil">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f3f6f7">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -340,11 +340,93 @@ nav button[data-tab]{color:var(--nvt)}nav button[data-tab].on{color:var(--hit);b
 .gf .inp{margin-bottom:16px;border:2px solid var(--line);box-shadow:none}.gf .inp:focus{border-color:var(--ana)}
 .renkler{display:flex;gap:16px;margin:2px 4px 18px}.renkler button{width:42px;height:42px;border:0;border-radius:50%;padding:0}.renkler button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ana)}
 .gf .btn.ghost{margin-top:10px}
+/* ===== Modern görünüm (16 Ara 2026): simgenin dili. Açık zemin, beyaz kart, petrol; turuncu yalnız "sıradaki" ve ilerleme. Yukarıdaki kuralların üstüne yazar. ===== */
+:root{--bg:#f3f6f7;--card:#ffffff;--fg:#12303a;--mut:#546c75;--line:#e1e9ec;--bl:#e4eef1;--kl:#e4eef1;--gl:#e0f4ec;--rl:#fdeaec;--yl:#fff3df;--lock:#e6edef;--lockd:#e6edef;--hi:#f99f43;--hit:#2b1700;--nvt:#546c75;--rk:18px;--rb:14px;
+--gr:linear-gradient(165deg,#2a6575,#143c46);--golge:0 1px 2px rgba(18,48,58,.05),0 6px 18px rgba(18,48,58,.06)}
+body{font-weight:500;letter-spacing:-.1px;-webkit-font-smoothing:antialiased}
+h2{font-size:20px;font-weight:700;letter-spacing:-.4px;margin:26px 0 10px}
+.mut,.cardx span,.gk-not{font-weight:500}
+/* üst */
+.kim b{font-weight:700;font-size:17px;letter-spacing:-.3px}.kim small{font-weight:500}
+.av{border-radius:50%;font-weight:700;font-size:17px}.av.buyuk{border-radius:50%;font-weight:700}.av.dev{border-radius:50%;width:84px;height:84px;font-size:36px;font-weight:700;border:3px solid rgba(255,255,255,.9)}
+.chip{border:0;border-radius:99px;padding:6px 14px 6px 10px;font-weight:700;font-size:15px;box-shadow:var(--golge)}
+/* kapak kartı */
+.bkapak{background:var(--gr);border-radius:24px;padding:22px;box-shadow:0 10px 26px rgba(20,60,70,.22)}
+.bkapak .desen,.gk-ust .desen{opacity:.09}
+.bkapak h2{font-size:24px;font-weight:700;letter-spacing:-.5px}.bkapak p{font-weight:500;opacity:.8}
+.bk-cubuk{height:6px;background:rgba(255,255,255,.18)}
+.gunk-sol small{font-weight:600;letter-spacing:0;opacity:.75}.gunk-sol div b{font-weight:700;letter-spacing:-2px}.gunk-sol div span{font-weight:600;font-size:16px}
+.gunk-halka span{font-weight:500}.gunk-halka span b{font-weight:700}
+.sayac{background:var(--gr);border:0;box-shadow:none}.sayac b,.sayac span{font-weight:700}
+/* kartlar: hepsi beyaz, simge tek renk */
+.cardx,.cardx:nth-of-type(n){background:var(--card);border:0;border-radius:var(--rk);padding:14px;margin:10px 0;gap:14px;box-shadow:var(--golge)}
+.cardx b{font-weight:650;font-size:16px;letter-spacing:-.2px}.cardx span{font-size:14px;line-height:1.35;color:var(--mut);opacity:1}
+.cardx .ic{width:44px;height:44px;border:0;border-radius:13px;background:var(--bl);color:var(--ana)!important}
+.cardx .n{font-weight:600;font-size:14px;color:var(--mut);opacity:1}
+.cardx.ok{background:var(--card)}.cardx.ok .ic{background:var(--gl);color:var(--g)!important}.cardx.ok .n{color:var(--gd)}
+/* ünite yolu */
+.unit{margin-top:26px}.uh{border:0;padding:0 2px 2px}
+.uk small{font-weight:600;letter-spacing:0;font-size:12.5px}.uk b{font-size:17px;font-weight:700;letter-spacing:-.3px;line-height:1.25;margin-top:1px}
+.ucount{border-radius:99px;background:var(--bl);min-width:0;padding:3px 11px;font-size:13px;font-weight:600}.ucount b{font-size:13px;font-weight:700}
+.iz{gap:9px;padding:10px 0}
+.kutu{background:var(--card);border-radius:16px;padding:11px;box-shadow:var(--golge);transition:transform .12s}
+.kutu i{font-weight:700;font-size:21px;letter-spacing:-.5px}.kutu b{font-weight:500;font-size:11.5px}
+.kutu.done{background:#d5e5ea;color:var(--ana);box-shadow:none}.kutu.done b{color:var(--ana)}
+.kutu.cur{background:var(--hi);box-shadow:0 8px 18px rgba(249,159,67,.35)}.kutu.cur b{font-weight:600}
+.kutu.lock{background:#eaf0f2;box-shadow:none;color:#8299a2}.kutu.lock b{color:#5b727b}.kutu.lock svg{width:18px;height:18px}
+.genis .kutu{min-height:88px}.genis .kutu b{font-size:14.5px;font-weight:600}
+.genis .kutu:only-child{grid-column:1/-1;min-height:64px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:14px 48px 14px 18px}
+.genis .kutu:only-child u{top:50%;right:18px;margin-top:-3px}
+/* düğme, alan, seçim */
+.btn{border:0;border-radius:16px;font-weight:650;font-size:17px;letter-spacing:-.2px;padding:17px 20px;background:var(--gr);box-shadow:0 6px 16px rgba(20,60,70,.2)}
+.btn[disabled]{background:var(--lock);box-shadow:none;color:#6b828b}.btn.ghost{background:var(--bl);color:var(--ana);box-shadow:none}
+.lf.right .btn{background:var(--g);box-shadow:none}.lf.wrong .btn{background:var(--r);box-shadow:none}
+.inp,.okara{background:var(--card);border:1.5px solid var(--line);box-shadow:none;font-weight:500}
+.seg{background:var(--bl);border-radius:12px;padding:3px;gap:2px;flex:none}.seg button{border:0;background:none;border-radius:9px;padding:7px 12px;font-weight:600;font-size:13.5px;color:var(--ana);box-shadow:none}
+.seg button.on{background:var(--card);color:var(--ana);box-shadow:0 1px 4px rgba(18,48,58,.18)}
+.seg button.on:only-child{background:var(--ana);color:#fff}
+.bkapak+.cardx{margin-top:16px}.gk-ust .desen{opacity:.06}
+.ayar{background:var(--card);border-radius:var(--rk);box-shadow:var(--golge);padding:2px 16px;margin-bottom:8px}.ayar .row:last-child{border-bottom:0}.row{font-size:15px;font-weight:500;min-height:58px}
+.tile{border:0;border-radius:var(--rk);padding:16px 10px;box-shadow:var(--golge)}.tile b{font-weight:700;letter-spacing:-.6px}.tile span{font-weight:500;letter-spacing:0}
+.week div{font-weight:500}.week i{border:0;border-radius:12px;background:var(--card);box-shadow:var(--golge)}
+.takvim button{border:0;border-radius:12px;background:var(--card);font-weight:600}.takvim button.bugun{box-shadow:inset 0 0 0 2px var(--ana)}
+.pkart{flex-flow:row wrap;justify-content:center;gap:8px}.pkart>:not(button):not(.desen):not(.av){width:100%}.pkart h2{justify-content:center}.pkart p{margin:-6px 0 6px}.pkart .av{margin:0 40% 4px}
+.pkart button,.pkart button+button{margin:0;background:rgba(255,255,255,.14);font-weight:600;font-size:13.5px;padding:9px 15px}
+.back{font-weight:600;color:var(--ana)}
+.oku h3{font-weight:600}.oku h3 .okc{background:var(--bl);color:var(--ana);font-weight:600;border-radius:99px}.okr b{font-weight:650}.okr span{font-weight:500}.okr i{background:var(--bl);font-weight:600}.oks{border-width:1.5px;font-weight:700}
+.okgiz{font-weight:500}
+/* alt menü */
+nav{background:rgba(255,255,255,.94);border-top:1px solid var(--line)}
+nav button{font-weight:600;font-size:10.5px;gap:2px}nav button[data-tab].on{color:var(--ana)}
+#nav .on::before{background:var(--bl);border-radius:14px}
+/* ders */
+.lh{padding-top:16px}.bar{height:8px}.bar i{background:var(--hi)}.hearts{font-weight:700;font-size:16px}
+.q{font-weight:700;letter-spacing:-.5px}.q.long{margin-bottom:14px;font-weight:500;letter-spacing:-.1px}.sub{font-weight:500}.big{font-weight:700;letter-spacing:-.8px}
+.spk{border:0;border-radius:50%;box-shadow:none;width:50px;height:50px}
+.opt{border:1.5px solid var(--line);border-radius:16px;padding:15px;font-weight:550;font-size:16.5px;margin-bottom:10px;box-shadow:0 1px 2px rgba(18,48,58,.04)}
+.opt i{border:0;border-radius:50%;background:var(--bl);color:var(--ana);font-weight:650}
+.opt.sel{border-color:var(--ana);background:#f0f6f8}.opt.sel i{background:var(--ana)}
+.opt.ok{border-color:var(--g);background:var(--gl)}.opt.ok i{background:var(--g);color:#fff}.opt.no{border-color:var(--r);background:var(--rl)}.opt.no i{background:var(--r);color:#fff}
+.mt button,.tile2{border:1.5px solid var(--line);font-weight:550;box-shadow:0 1px 2px rgba(18,48,58,.04)}.mt button.sel{border-color:var(--ana)}.mt button.ok{border-color:var(--g)}.mt button.no{border-color:var(--r)}
+.note{background:var(--card);border:0;box-shadow:var(--golge);font-weight:450;font-size:16.5px;padding:20px}.note h3{font-weight:700;font-size:17px;color:var(--ana);letter-spacing:-.2px}.note .orn{background:var(--bl);border-left:0;border-radius:12px;padding:10px 13px}
+.note .li::before{color:var(--hi);font-weight:800}
+.trbtn{background:var(--bl);color:var(--ana);border:0;border-radius:99px;font-weight:600;font-size:13px;padding:7px 13px;box-shadow:none}
+.trbox{border:0;background:var(--bl);font-weight:500}
+details,.xpass{border:0;box-shadow:var(--golge);padding:14px 16px}details summary{font-weight:600}
+.lf{background:var(--card)}.fb b{font-weight:700}.fb span{font-weight:500}
+.gl,.pop{border:0;background:var(--fg);color:#fff;font-weight:500;border-radius:16px;box-shadow:0 10px 28px rgba(18,48,58,.28)}
+.toast{border-radius:99px;font-weight:600;padding:11px 20px}
+.end h1{font-weight:700;color:var(--ana);letter-spacing:-.6px}
+/* giriş */
+#giris{background:var(--gr)}.gk-ust h1{font-weight:700}.gk-alt{background:var(--bg)}
+.gk-kim b{font-weight:700;font-size:24px;letter-spacing:-.5px}.gk-kim small{font-weight:500}
+.gk-uc div{box-shadow:var(--golge);border-radius:16px;padding:13px 4px}.gk-uc b{font-weight:700}.gk-uc span,.gk-liste small{font-weight:500}.gk-liste b{font-weight:650}
+.gf label{font-weight:600}
 main.gec.sag{animation:sagdan .28s cubic-bezier(.2,.8,.2,1)}main.gec.sol{animation:soldan .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes sagdan{from{opacity:0;transform:translateX(44px)}}
 @keyframes soldan{from{opacity:0;transform:translateX(-44px)}}
 #nav{isolation:isolate}#nav button{position:relative}#nav button[data-tab].on{background:none}
-#nav .on::before{content:'';position:absolute;inset:-2px;z-index:-1;border-radius:10px;background:var(--hi)}
+#nav .on::before{content:'';position:absolute;inset:-2px;z-index:-1;border-radius:14px;background:var(--bl)}
 #nav.kay .on::before{animation:kay .32s cubic-bezier(.3,1.25,.5,1)}#nav.kay .on svg{animation:zipla .34s ease-out}
 @keyframes kay{from{transform:translateX(var(--dx))}}
 @keyframes zipla{40%{transform:translateY(-3px) scale(1.14)}}
@@ -601,7 +683,7 @@ function profileView(){
   const names=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
   return `<div class="bkapak pkart">${DESEN}${avatar('dev')}<h2>${esc(adi()||'Profilin')}</h2><p>Başlangıç: ${tarihYaz(S.first)} · Sınav: ${tarihYaz(hedef().sinav)}</p><button data-profil="1">Profili Düzenle</button><button data-profil="hedef">Sınav Tarihini Değiştir</button>${S.sv&&S.sv.bitti?'':'<button data-profil="sv">Seviye Testi Çöz</button>'}</div><div class="grid2"><div class="tile"><b>${seri()}</b><span>Gün Serisi</span></div><div class="tile"><b>${Object.keys(S.gt).length}</b><span>Tamamlanan Gün</span></div><div class="tile"><b>${dws}</b><span>Öğrenilen Kelime</span></div><div class="tile"><b>${dn}/${total}</b><span>Biten Ders</span></div></div>
   <h2>Son 7 Gün</h2><div class="week">${last7.map(([d,h])=>`<div><i class="${h}">${h==='tam'?'✓':''}</i>${names[new Date(d+'T12:00').getDay()]}</div>`).join('')}</div><p class="mut takacik"><s class="tam"></s>Görevler tamam <s class="yarim"></s>Yarım <s class="kacti"></s>Çalışılmadı</p>
-  <h2>Ayarlar</h2>
+  <h2>Ayarlar</h2><div class="ayar">
   <div class="row"><span>Günlük Tekrar Sınırı (Kelime)</span><div class="seg">${[40,60,100,150].map(g=>`<button data-rep="${g}" class="${S.opt.rep===g?'on':''}">${g}</button>`).join('')}</div></div>
   ${sesAyar()}
   <div class="row"><span>Ses Efektleri</span><div class="seg"><button data-opt="sound" class="${S.opt.sound?'on':''}">${S.opt.sound?'Açık':'Kapalı'}</button></div></div>
@@ -609,7 +691,7 @@ function profileView(){
   <div class="row"><span>Uygulamayı Güncelle</span><div class="seg"><button data-yenile="1">Yenile</button></div></div>
   <div class="row"><span>İlerleme Yedeği</span><div class="seg"><button id="bkout">Kopyala</button><button id="bkin">Yükle</button></div></div>
   <div id="bkbox"></div>
-  <div class="row"><span>İlerlemeyi Sıfırla</span><div class="seg"><button id="reset" class="">Sıfırla</button></div></div>`}
+  <div class="row"><span>İlerlemeyi Sıfırla</span><div class="seg"><button id="reset" class="">Sıfırla</button></div></div></div>`}
 function render(){document.body.dataset.tab=tab;birlesikGecis();gunKaydet();topBar();navBar();const m=$('#main');const sc=m.scrollTop;
   if(tab==='b')m.innerHTML=bugunView();else if(tab==='w'&&sub==='ok')m.innerHTML=okView();else if(tab==='r'&&sub==='ko')m.innerHTML=koView();else if(tab==='w'||tab==='g'||tab==='r')m.innerHTML=pathView(tab);else if(tab==='p')m.innerHTML=practiceView();else m.innerHTML=profileView();
   m.scrollTop=sc;
@@ -1402,10 +1484,9 @@ const selam=()=>{const h=new Date().getHours();return h>=5&&h<11?'Günaydın':h>
 const seri=()=>S.last===today()||S.last===dayAgo(1)?S.streak:0;
 const kalanGun=()=>Math.max(0,gunFark(today(),hedef().sinav));
 const tarihYaz=t=>t?new Date(t+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const LOGO='<svg class="logo" width="112" height="112" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#14313a"/><path d="M150 392H300Q362 392 362 330Q362 268 300 268H212Q150 268 150 206Q150 144 212 144H278" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="348" cy="144" r="34" fill="#f99f43"/><circle cx="150" cy="392" r="20" fill="#ffffff"/></svg>';
-const altigen=(x,y,r)=>'M'+[0,1,2,3,4,5].map(i=>(x+r*Math.sin(i*Math.PI/3)).toFixed(1)+' '+(y-r*Math.cos(i*Math.PI/3)).toFixed(1)).join('L')+'z';
-const DESEN=(()=>{const h=[[42,62,34],[101,28,34],[330,96,46],[370,165,26],[24,285,26],[70,310,26],[318,318,38],[250,18,18]];
-  return `<svg class="desen" viewBox="0 0 390 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3">${h.map(a=>`<path d="${altigen(...a)}"/>`).join('')}<path d="M330 142v32M101 62v26M250 36l22 28"/></g><g fill="currentColor"><circle cx="101" cy="92" r="6"/><circle cx="274" cy="68" r="6"/><circle cx="330" cy="178" r="5"/><circle cx="196" cy="338" r="4"/></g></svg>`})();
+const LOGO='<svg class="logo" width="112" height="112" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#ffffff" fill-opacity=".1"/><path d="M150 392H300Q362 392 362 330Q362 268 300 268H212Q150 268 150 206Q150 144 212 144H278" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="348" cy="144" r="34" fill="#f99f43"/><circle cx="150" cy="392" r="20" fill="#ffffff"/></svg>';
+/* fon: simgedeki yol çizgisi, büyük ve soluk */
+const DESEN='<svg class="desen" viewBox="90 90 340 340" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M60 392H300Q362 392 362 330Q362 268 300 268H212Q150 268 150 206Q150 144 212 144H278" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="348" cy="144" r="34" fill="currentColor"/></svg>';
 
 let G=null; /* açık giriş ekranı: {ekran, renk, duzen, ad} */
 function temaRengi(c){const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c}
@@ -1420,7 +1501,7 @@ function girisAc(ekran){
   el.className='';$('#app').inert=true;girisCiz();
 }
 function girisCiz(){
-  const el=$('#giris');temaRengi('#22505D');
+  const el=$('#giris');temaRengi('#2a6575');
   const ust=`<div class="gk-ust">${DESEN}${LOGO}<h1>YÖKDİL Yolu</h1><p>Fen Bilimleri İngilizcesi${S.hedef||ilerlemeVar()?' · '+tarihYaz(hedef().sinav):''}</p></div>`;
   if(G.ekran==='kapak')el.innerHTML=ust+`<div class="gk-alt">
     <div class="gk-kim">${avatar('buyuk')}<div><small>${selam()}</small><b>${esc(adi())}</b></div></div>
@@ -1473,7 +1554,7 @@ function hedefKaydet(){const v=G.sinav;if(!v||v<gunEkle(today(),14))return toast
   if(yeni&&!S.sv&&!ilerlemeVar()){G.ekran='seviye';return girisCiz()}
   girisKapat();render()}
 function girisKapat(){
-  const el=$('#giris');if(!el)return;G=null;$('#app').inert=false;temaRengi('#ffffff');
+  const el=$('#giris');if(!el)return;G=null;$('#app').inert=false;temaRengi('#f3f6f7');
   el.classList.add('cik');setTimeout(()=>{if(el.classList.contains('cik'))el.remove()},260);
 }
 /* uzun aradan sonra ya da gün değişince dönülürse kapak yeniden açılır; açık ders bölünmez */
