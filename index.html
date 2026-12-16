@@ -24,7 +24,7 @@
 <link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="acilis/428x926x3.png">
 <link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="acilis/430x932x3.png">
 <link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="acilis/440x956x3.png">
-<link rel="preload" as="script" href="app-1dcf20a850af.js">
+<link rel="preload" as="script" href="app-a7ec56e249e9.js">
 <style>
 html.yuk{background:#1d4e5c}
 @font-face {
@@ -226,6 +226,9 @@ h2::before{content:'';flex:none;width:13px;height:14px;background:var(--ac);clip
 .tile2{border:2px solid var(--edge);border-radius:8px;padding:8px 13px;background:var(--card);font-weight:700;font-size:18px;box-shadow:0 3px 0 var(--sh)}
 .tile2:active{transform:translateY(3px);box-shadow:none}
 .tile2.ghost{visibility:hidden}
+/* Kelimeyi Oluştur: harfler hep tek satırda; --n = harf sayısı, uzun kelimede kutu ve yazı küçülür */
+.tiles.harf{--ara:min(8px,calc(48px / var(--n)));flex-wrap:nowrap;align-items:flex-start;gap:var(--ara)}.ansline.harf{background:none}
+.tiles.harf .tile2{flex:none;width:min(46px,calc((100% - (var(--n) - 1) * var(--ara)) / var(--n)));padding:8px 0;text-align:center;font-size:min(18px,calc((100vw - 36px) / var(--n) * .68));line-height:24px;border-radius:min(var(--rb),calc(120px / var(--n)))}
 .ansline{min-height:64px;border-bottom:2px solid var(--edge);margin-bottom:20px;padding:6px 0 10px;background:repeating-linear-gradient(transparent 0 54px,var(--line) 54px 56px)}
 .inp{width:100%;border:2px solid var(--edge);border-radius:10px;padding:13px;font:700 20px var(--fb);background:var(--card);color:var(--fg);outline:none;box-shadow:inset 0 3px 0 var(--line)}
 .inp:focus{border-color:var(--b)}
@@ -498,7 +501,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="lesson"></div>
 <script>
 /* İlk boyamadan sonra uygulamayı yükle. Dosya yoksa (sürüm değişirken) bir kez yenile, yine olmazsa söyle. */
-(function(){var y=0;function yukle(){if(y)return;y=1;var s=document.createElement('script');s.src='app-1dcf20a850af.js';
+(function(){var y=0;function yukle(){if(y)return;y=1;var s=document.createElement('script');s.src='app-a7ec56e249e9.js';
 s.onerror=function(){var t=1;try{t=sessionStorage.getItem('yuktekrar');sessionStorage.setItem('yuktekrar','1')}catch(e){}if(!t)return location.reload();
 var i=document.getElementById('intro');i.innerHTML='<p style="padding:24px;text-align:center">Yüklenemedi. İnternetini kontrol edip ekrana dokun.</p>';i.onclick=function(){location.reload()}};
 document.body.appendChild(s)}

@@ -395,7 +395,7 @@ const RENDER={
   if(ex.listen)sayLater(ex.listen,250)},
  scr(lb,ex){
   const lets=shuffle(ex.word.split('')).map((c,i)=>({c:c,i:i}));let ans=[];
-  lb.innerHTML=`<div class="q">Kelimeyi Oluştur</div><div class="sub">Anlamı: <b style="color:var(--fg)">${esc(ex.hint)}</b></div><div class="ansline tiles" id="al"></div><div class="tiles" id="bk"></div>`;
+  lb.innerHTML=`<div class="q">Kelimeyi Oluştur</div><div class="sub">Anlamı: <b style="color:var(--fg)">${esc(ex.hint)}</b></div><div class="ansline tiles harf" id="al" style="--n:${lets.length}"></div><div class="tiles harf" id="bk" style="--n:${lets.length}"></div>`;
   const b=footer('','Kontrol Et',true,'');
   const draw=()=>{$('#al').innerHTML=ans.map(k=>`<button class="tile2" data-a="${k}">${esc(lets[k].c)}</button>`).join('');$('#bk').innerHTML=lets.map((x,k)=>`<button class="tile2 ${ans.includes(k)?'ghost':''}" data-b="${k}">${esc(x.c)}</button>`).join('');
     $('#al').querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{if(cur.checked)return;ans=ans.filter(k=>k!==+x.dataset.a);draw()});
