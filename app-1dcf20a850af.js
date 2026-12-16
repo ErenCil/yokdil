@@ -1095,18 +1095,21 @@ function gunKapak(){
   return `<div class="bkapak gunk">${DESEN}<div class="gunk-sol"><small>YÖKDİL/1 · Fen Bilimleri</small><div><b>${gun}</b><span>${gun?'gün kaldı':'Sınav günü geldi'}</span></div><p>Sınav 28 Şubat 2027</p></div>
   <div class="gunk-halka" role="img" aria-label="Bugünkü görevler: ${g.y} / ${g.n}"><svg viewBox="0 0 72 72" width="88" height="88"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/>${pct?`<circle cx="36" cy="36" r="30" fill="none" stroke="var(--hi)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" transform="rotate(-90 36 36)"/>`:''}</svg><span>${g.n?`<b>${g.y}/${g.n}</b>görev`:'<b>—</b>'}</span></div></div>`}
 /* ---------- kişisel plan ----------
-   Plan, kullanıcının başlangıç günü ve sınav tarihinden kurulur: S.hedef={bas,sinav}. Her türün bitiş günü sahibin
-   91 günlük planındaki orandadır (taktik 21/90, gramer 42/90, kelime ve okuma 70/90); sahibin tarihleri birebir korunur.
-   Denemeler sınavdan önceki 5 haftanın aynı günü (günlük sınav bölümü başladıktan sonrakiler). Dersler günlere eşit
-   dağılır (deneme günü daha hafif); geride kalınan dersler en çok 5 güne yayılır. Tamamlanan gün S.gt[gün]=1. */
-const SAHIP={bas:'2026-11-29',sinav:'2027-02-28'},ORAN={k:21/90,g:42/90,w:70/90,r:70/90};
-let PBAS='',PSON='',SINAVBAS='',DENEME={},GUNLER=[];
+   Plan, kullanıcının başlangıç günü ve sınav tarihinden kurulur: S.hedef={bas,sinav}. GÜNDE 1 ÜNİTE (sahip, 16 Ara): o
+   ünitenin bütün kelime dersleri, grameri ve okuması aynı güne düşer; 60 ünite UGUN günde biter. Süre 74 günden kısaysa
+   günlerin %81'i ünitelere ayrılır, bazı günlere 2 ünite düşer. Üniteler bitince: günlük sınav bölümü, denemeler, ek
+   metinler (T.r'nin 60'tan sonrası) ve tekrar. Geride kalınan dersler en çok 5 güne yayılır. Tamamlanan gün S.gt[gün]=1. */
+const SAHIP={bas:'2026-11-29',sinav:'2027-02-28'},UNITE=60;
+let UGUN=UNITE,PBAS='',PSON='',SINAVBAS='',DENEME={},GUNLER=[];
 const hedef=()=>S.hedef&&S.hedef.bas&&S.hedef.sinav?S.hedef:{bas:S.first||today(),sinav:SAHIP.sinav};
-function planKur(){const h=hedef();PBAS=h.bas;PSON=gunEkle(h.sinav,-1);const L=Math.max(1,gunFark(PBAS,PSON));
-  IZ.forEach(z=>z.son=gunEkle(PBAS,Math.round(ORAN[z.id]*L)));
-  /* günlük sınav bölümü gramer bittikten sonra başlar */
-  SINAVBAS=gunEkle(IZ.find(z=>z.id==='g').son,1);
-  DENEME={};let n=0;[35,28,21,14,7].forEach(g=>{const d=gunEkle(h.sinav,-g);if(d>=SINAVBAS&&exById('D'+(n+1)))DENEME[d]='D'+(++n)});
+function planKur(){const h=hedef();PBAS=h.bas;PSON=gunEkle(h.sinav,-1);const L=Math.max(1,gunFark(PBAS,PSON)),top=L+1;
+  UGUN=Math.max(1,Math.min(UNITE,Math.round(top*UNITE/74)));
+  const us=gunEkle(PBAS,UGUN-1),bos=Math.max(0,top-UGUN);
+  IZ.forEach(z=>z.son=z.id==='k'?gunEkle(PBAS,Math.round(L*21/90)):z.id==='r'?gunEkle(us,Math.min(bos,11)):us);
+  SINAVBAS=gunEkle(us,1);
+  /* denemeler: ünitelerden sonraki günlere eşit aralıkla, en çok haftada bir */
+  DENEME={};const dn=Math.min(5,Math.floor(bos/2)),ar=Math.min(7,bos/dn);
+  for(let i=0;i<dn;i++)if(exById('D'+(i+1)))DENEME[gunEkle(h.sinav,-Math.round((dn-i)*ar))]='D'+(i+1);
   GUNLER=Array.from({length:gunFark(PBAS,PSON)+1},(_,i)=>gunEkle(PBAS,i))}
 const dersYap=l=>l.filter(x=>S.done[x.key]).length;
 const IZ=[
@@ -1119,16 +1122,18 @@ const AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağusto
 const HAFTA=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const kisaTarih=d=>+d.slice(8)+' '+AYLAR[+d.slice(5,7)-1];
 const uzunTarih=d=>kisaTarih(d)+' '+HAFTA[new Date(d+'T12:00').getDay()];
-const gunAgir=d=>DENEME[d]?.4:1;
-/* o günün sonunda bitmiş olması gereken ders sayısı */
-function beklenen(z,d){const top=z.n();if(d<PBAS)return 0;if(d>=z.son)return top;let a=0,b=0;
-  for(const g of GUNLER){if(g>z.son)break;b+=gunAgir(g);if(g<=d)a+=gunAgir(g)}return Math.round(top*a/b)}
+/* o günün sonunda bitmiş olması gereken ünite ve ders sayısı */
+const beklenenUnite=d=>d<PBAS?0:Math.min(UNITE,Math.round(UNITE*(gunFark(PBAS,d)+1)/UGUN));
+function beklenen(z,d){const top=z.n();if(d<PBAS)return 0;if(d>=z.son)return top;
+  if(z.id==='k')return Math.round(top*(gunFark(PBAS,d)+1)/(gunFark(PBAS,z.son)+1));
+  const n=flat(T[z.id].slice(0,beklenenUnite(d))).length,g=gunFark(SINAVBAS,d)+1;
+  return g>0?n+Math.round((top-n)*g/(gunFark(SINAVBAS,z.son)+1)):n}
 function kota(z,bas,t){const e=beklenen(z,t),y=beklenen(z,gunEkle(t,-1));
   const q=bas>=y?e-bas:e-y+Math.ceil((y-bas)/Math.max(1,Math.min(5,gunFark(t,PSON)+1)));
   return Math.max(0,Math.min(q,z.n()-bas))}
 /* günün sayaçları; ders hedefi gün içinde sabit: q[tür]=[gün başında biten, bugünkü hedef] */
 function plan(){const t=today();if(!S.plan||S.plan.day!==t)S.plan={day:t,s:0,m:0,t:0};
-  if(!S.plan.q){S.plan.q={};IZ.forEach(z=>{const b=z.yap();S.plan.q[z.id]=[b,kota(z,b,t)]})}return S.plan}
+  if(!S.plan.q||S.plan.u!==1){const e=S.plan.q||{};S.plan.q={};S.plan.u=1;IZ.forEach(z=>{const b=e[z.id]?e[z.id][0]:z.yap();S.plan.q[z.id]=[b,kota(z,b,t)]})}return S.plan}
 const gecikme=()=>{const y=gunEkle(today(),-1);return IZ.reduce((n,z)=>n+Math.max(0,beklenen(z,y)-z.yap()),0)};
 const onde=()=>IZ.reduce((n,z)=>n+Math.max(0,z.yap()-beklenen(z,today())),0);
 const planDurum=()=>{const g=gecikme(),o=onde();return g?g+' ders geridesin':o?o+' ders öndesin':'Plandasın'};
@@ -1175,7 +1180,7 @@ function todayGo(id){
   if(id==='s'){const s=nextSec();if(!s)return toast('Çözülecek bölüm kalmadı');return runExam(s.id,s.sec)}
   if(id==='m')return ylStart('all')}
 /* ---------- plan ekranı ---------- */
-function gunDetay(d){const t=today(),y=gunEkle(d,-1);let li='';
+function gunDetay(d){const t=today(),y=gunEkle(d,-1),u0=beklenenUnite(y),u1=beklenenUnite(d);let li=u1>u0?`<li><b>Ünite ${u1-u0>1?u0+1+'–'+u1:u1}</b></li>`:'';
   IZ.forEach(z=>{const a=beklenen(z,y),b=beklenen(z,d);if(b>a)li+=`<li>${b-a} ${z.kisa} dersi <small>(${b-a>1?a+1+'–'+b:b}. ders)</small></li>`});
   const E=DENEME[d]&&exById(DENEME[d]);if(E)li+=`<li><b>Tam deneme: ${esc(E.name)}</b> (180 dakika)</li>`;
   li+=`<li>Kelime tekrarı ve Yanlışlarım${E||d<SINAVBAS?'':', 1 sınav bölümü'}</li>`;
@@ -1189,9 +1194,9 @@ function planView(sec){const t=today();const d=GUNLER.includes(sec)?sec:GUNLER.i
     h+=`<h2>${AYLAR[+gs[0].slice(5,7)-1]} ${gs[0].slice(0,4)}</h2><div class="takvim">${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(x=>`<em>${x}</em>`).join('')}${'<i></i>'.repeat(bos)}`;
     h+=gs.map(g=>`<button data-sub="pl:${g}" class="${gunHali(g)}${g===t?' bugun':''}${g===d?' sec':''}" aria-label="${uzunTarih(g)}">${+g.slice(8)}${DENEME[g]?'<u>D</u>':''}</button>`).join('')+'</div>'});
   h+='<p class="mut takacik"><s class="tam"></s>Tamam <s class="yarim"></s>Yarım <s class="kacti"></s>Çalışılmadı · D = deneme günü</p>';
-  h+=`<p class="mut">Günlük sınav bölümü ${kisaTarih(SINAVBAS)} günü, gramer bittikten sonra başlar.</p><h2>Bitiş Hedefleri</h2>`;
+  h+=`<p class="mut">Günlük sınav bölümü ${kisaTarih(SINAVBAS)} günü, üniteler bittikten sonra başlar.</p><h2>Bitiş Hedefleri</h2>`;
   IZ.forEach(z=>{const n=z.n(),y=z.yap();h+=`<div class="cardx"><div style="width:100%"><b>${z.ad}: ${y} / ${n}</b><div class="timer"><i style="width:${(100*y/Math.max(1,n)).toFixed(1)}%;background:var(--g)"></i></div><span>Bitiş: ${kisaTarih(z.son)} · bugün sonunda en az ${beklenen(z,t)}</span></div></div>`});
-  const sd=gunEkle(IZ.find(z=>z.id==='w').son,1);if(sd<=PSON)h+=`<p class="mut" style="padding-bottom:32px">${kisaTarih(sd)} – ${kisaTarih(PSON)} yeni ders yok: tekrar, son denemeler ve zayıf noktalar.</p>`;
+  const sd=gunEkle(IZ.find(z=>z.id==='w').son,1);if(sd<=PSON)h+=`<p class="mut" style="padding-bottom:32px">${kisaTarih(sd)} – ${kisaTarih(PSON)} yeni ünite yok: denemeler, sınav bölümleri, ek okuma metinleri ve tekrar.</p>`;
   return h}
 
 /* ---------- Beceri modeli: kişiye göre uyum (1. adım, yapay zekâsız) ----------
