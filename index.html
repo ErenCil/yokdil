@@ -340,7 +340,29 @@ nav button[data-tab]{color:var(--nvt)}nav button[data-tab].on{color:var(--hit);b
 .gf .inp{margin-bottom:16px;border:2px solid var(--line);box-shadow:none}.gf .inp:focus{border-color:var(--ana)}
 .renkler{display:flex;gap:16px;margin:2px 4px 18px}.renkler button{width:42px;height:42px;border:0;border-radius:50%;padding:0}.renkler button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ana)}
 .gf .btn.ghost{margin-top:10px}
-main.gec{animation:soluk .22s ease-out}
+main.gec.sag{animation:sagdan .28s cubic-bezier(.2,.8,.2,1)}main.gec.sol{animation:soldan .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes sagdan{from{opacity:0;transform:translateX(44px)}}
+@keyframes soldan{from{opacity:0;transform:translateX(-44px)}}
+#nav{isolation:isolate}#nav button{position:relative}#nav button[data-tab].on{background:none}
+#nav .on::before{content:'';position:absolute;inset:-2px;z-index:-1;border-radius:10px;background:var(--hi)}
+#nav.kay .on::before{animation:kay .32s cubic-bezier(.3,1.25,.5,1)}#nav.kay .on svg{animation:zipla .34s ease-out}
+@keyframes kay{from{transform:translateX(var(--dx))}}
+@keyframes zipla{40%{transform:translateY(-3px) scale(1.14)}}
+#intro{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#275f6e,#143c46);color:#fff}
+#intro svg{width:168px;height:168px;overflow:visible}
+#intro path{stroke-dasharray:1 2;stroke-dashoffset:1;opacity:0}
+#intro .hedef,#intro .halka{transform-box:fill-box;transform-origin:center;transform:scale(0)}
+#intro b{font:800 32px/1.2 var(--fh);letter-spacing:-.6px;opacity:0}
+#intro.oyna path{opacity:1;animation:ciz .62s cubic-bezier(.5,0,.3,1) forwards}
+#intro.oyna .hedef{animation:pat .34s .56s cubic-bezier(.2,1.7,.4,1) forwards}
+#intro.oyna .halka{animation:halka .6s .62s ease-out forwards}
+#intro.oyna b{animation:adgel .32s .6s ease-out forwards}
+#intro.cik{opacity:0;transform:scale(1.06);transition:opacity .3s,transform .3s;pointer-events:none}
+.introda #giris *{animation-play-state:paused!important}
+@keyframes ciz{to{stroke-dashoffset:0}}
+@keyframes pat{to{transform:scale(1)}}
+@keyframes halka{from{transform:scale(.6);opacity:.7}to{transform:scale(2.6);opacity:0}}
+@keyframes adgel{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #lesson.on{animation:yukari .24s ease-out}
 @media (max-height:700px){.gk-ust{padding-bottom:40px}.gk-ust .logo{width:88px;height:88px}.gk-ust h1{font-size:28px;margin-top:8px}.gk-ust.kisa .av.dev{width:72px;height:72px;font-size:32px;border-radius:24px}.gk-ust.kisa h1{font-size:22px}}
 @keyframes belir{from{opacity:0;transform:scale(.6)}}
@@ -369,6 +391,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><svg viewBox="0 0 512 512"><circle cx="150" cy="392" r="20" fill="#fff"/><path pathLength="1" d="M150 392H300Q362 392 362 330Q362 268 300 268H212Q150 268 150 206Q150 144 212 144H278" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle class="halka" cx="348" cy="144" r="34" fill="none" stroke="#f99f43" stroke-width="8"/><circle class="hedef" cx="348" cy="144" r="34" fill="#f99f43"/></svg><b>YÖKDİL Yolu</b></div>
 <div id="app">
   <div class="top" id="top"></div>
   <main id="main"></main>
@@ -594,8 +617,8 @@ function render(){document.body.dataset.tab=tab;birlesikGecis();gunKaydet();topB
   if(tab==='b')m.innerHTML=bugunView();else if(tab==='w'&&sub==='ok')m.innerHTML=okView();else if(tab==='r'&&sub==='ko')m.innerHTML=koView();else if(tab==='w'||tab==='g'||tab==='r')m.innerHTML=pathView(tab);else if(tab==='p')m.innerHTML=practiceView();else m.innerHTML=profileView();
   m.scrollTop=sc;
 }
-function goSub(v){sus();sub=v;render();$('#main').scrollTop=0}
-function goTab(t){sus();tab=t;sub='';render();const m=$('#main');m.scrollTop=0;m.classList.remove('gec');void m.offsetWidth;m.classList.add('gec');const c=$('#main .kutu.cur');if(c&&c.scrollIntoView)c.scrollIntoView({block:'center'})}
+function goSub(v){const es=sub,ey=navYer();sus();sub=v;render();navKay(ey);gecis(!v||(es&&es!==v&&es.startsWith(v))?'sol':'sag');$('#main').scrollTop=0}
+function goTab(t){const es=tab,ey=navYer();sus();tab=t;sub='';render();const m=$('#main');m.scrollTop=0;navKay(ey);gecis(SEKME.indexOf(t)<SEKME.indexOf(es)?'sol':'sag');const c=$('#main .kutu.cur');if(c&&c.scrollIntoView)c.scrollIntoView({block:'center'})}
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab],[data-lesson],[data-prac],[data-sub],[data-yl],[data-oz],[data-run],[data-today],[data-rep],[data-opt],[data-hiz],#sesdene,[data-profil],#reset,#bkout,#bkin,#bkok');if(!t||t===document.body||$('#lesson').classList.contains('on'))return;
   if(t.dataset.tab)return goTab(t.dataset.tab);
@@ -1658,9 +1681,27 @@ function svCevap(ex,ok){if(S.sv&&ex.sv)S.sv.u[ex.sv]=ok?1:0}
 function svBitir(){if(!S.sv)return;const us=T.g.map(u=>u.lessons[0].l.u),bil=us.filter(u=>S.sv.u[u]===1);
   S.sira={g:us.filter(u=>S.sv.u[u]!==1).sort((a,b)=>a-b).concat(bil.sort((a,b)=>a-b))};S.sv.bitti=today();T=buildTracks();
   setTimeout(()=>toast('Sonuçların kaydedildi. Üniteler sırayla gelecek.'),400)}
+/* ---------- açılış introsu ve menü geçişleri ---------- */
+const azHareket=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return true}};
+const SEKME=['b','w','g','r','p','u'];
+/* m: 'sag' (ileri, sağdan gelir) | 'sol' (geri, soldan gelir) */
+function gecis(m){const el=$('#main');el.classList.remove('gec','sag','sol');void el.offsetWidth;el.classList.add('gec',m)}
+/* alt menüdeki turuncu kutu eski sekmeden yenisine kayar */
+const navYer=()=>{const b=$('#nav .on');return b?b.getBoundingClientRect().left:null};
+function navKay(eski){const n=$('#nav'),y=navYer();n.classList.remove('kay');if(eski==null||y==null||eski===y)return;
+  n.style.setProperty('--dx',(eski-y)+'px');void n.offsetWidth;n.classList.add('kay');clearTimeout(navKay.z);navKay.z=setTimeout(()=>n.classList.remove('kay'),400)}
+/* intro: yol çizilir, hedef noktası belirir, ad çıkar (~1,4 sn). Dokununca atlanır; Yenile tuşundan sonra ve "Hareketi Azalt" açıkken oynamaz. */
+function introBaslat(){const el=$('#intro');if(!el)return;let y=false;try{y=!!sessionStorage.getItem('yenilendi')}catch(e){}
+  const kaldir=()=>{document.body.classList.remove('introda');el.remove()};
+  if(y||azHareket())return kaldir();
+  let bitti=false;const bit=()=>{if(bitti)return;bitti=true;document.body.classList.remove('introda');el.classList.add('cik');setTimeout(kaldir,320)};
+  document.body.classList.add('introda');
+  el.addEventListener('click',e=>{e.stopPropagation();bit()});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.add('oyna');setTimeout(bit,1400)}));
+  setTimeout(bit,3000)}
 
 /* ---------- başlat ---------- */
-T=buildTracks();load();render();girisAc();initDb();
+T=buildTracks();load();render();girisAc();introBaslat();initDb();
 </script>
 <script>
 /* Güncelleme: yeni sürüm arka planda inince alttaki şerit çıkar (ders açıkken dersin altında kalır); Profil'deki Yenile tuşu hemen denetler. */
