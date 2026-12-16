@@ -364,6 +364,8 @@ nav{padding-bottom:max(7px,env(safe-area-inset-bottom,0px))}
 .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 input,textarea{-webkit-user-select:text;user-select:text}
+#yenisurum{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(92%,520px);box-sizing:border-box;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ana);color:var(--onana);border-radius:14px;padding:10px 10px 10px 16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#yenisurum button{border:0;border-radius:10px;padding:10px 18px;font:inherit;background:var(--hi);color:var(--hit)}
 </style>
 </head>
 <body>
@@ -584,6 +586,7 @@ function profileView(){
   <div class="row"><span>Derslerde Dinleme Soruları${TTS?'':' (Bu Cihazda Yok)'}</span><div class="seg"><button data-opt="lq" class="${S.opt.lq&&TTS?'on':''}">${S.opt.lq&&TTS?'Açık':'Kapalı'}</button></div></div>
   <div class="row"><span>Derslerde Yazma Soruları</span><div class="seg"><button data-opt="tq" class="${S.opt.tq?'on':''}">${S.opt.tq?'Açık':'Kapalı'}</button></div></div>
   <div class="row"><span>Tüm Dersleri Aç (Atla)</span><div class="seg"><button data-opt="unlock" class="${S.opt.unlock?'on':''}">${S.opt.unlock?'Açık':'Kapalı'}</button></div></div>
+  <div class="row"><span>Uygulamayı Güncelle</span><div class="seg"><button data-yenile="1">Yenile</button></div></div>
   <div class="row"><span>İlerleme Yedeği</span><div class="seg"><button id="bkout">Kopyala</button><button id="bkin">Yükle</button></div></div>
   <div id="bkbox"></div>
   <div class="row"><span>İlerlemeyi Sıfırla</span><div class="seg"><button id="reset" class="">Sıfırla</button></div></div>`}
@@ -1660,7 +1663,21 @@ function svBitir(){if(!S.sv)return;const us=T.g.map(u=>u.lessons[0].l.u),bil=us.
 T=buildTracks();load();render();girisAc();initDb();
 </script>
 <script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+/* Güncelleme: yeni sürüm arka planda inince alttaki şerit çıkar (ders açıkken dersin altında kalır); Profil'deki Yenile tuşu hemen denetler. */
+(()=>{const sw=navigator.serviceWorker;let reg=null,hazir=false,mesgul=false;
+const ac=()=>{try{sessionStorage.setItem('yenilendi','1')}catch(e){}location.reload()};
+if(sw){const vardi=!!sw.controller;
+ sw.addEventListener('controllerchange',()=>{if(!vardi||mesgul||hazir)return;hazir=true;const d=document.createElement('div');d.id='yenisurum';d.innerHTML='<span>Yeni sürüm hazır</span><button data-yenile="1">Yenile</button>';document.body.appendChild(d)});
+ sw.register('sw.js').then(r=>{reg=r}).catch(()=>{});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&reg&&!mesgul)reg.update().catch(()=>{})})}
+const bekle=w=>new Promise((ok,no)=>{if(w.state==='activated')return ok();setTimeout(no,60000);w.addEventListener('statechange',()=>{if(w.state==='activated')ok();else if(w.state==='redundant')no()})});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-yenile]');if(!t||mesgul)return;
+ if(hazir||!reg)return ac();
+ mesgul=true;t.textContent='Yenileniyor…';
+ try{await reg.update();const w=reg.installing||reg.waiting;if(w)await bekle(w);ac()}
+ catch(_){mesgul=false;t.textContent='Yenile';toast('Yenilenemedi, internetini kontrol et')}});
+try{if(sessionStorage.getItem('yenilendi')){sessionStorage.removeItem('yenilendi');toast('Uygulama güncel')}}catch(e){}
+})();
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 </script>
 </body>
