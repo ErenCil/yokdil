@@ -1093,7 +1093,7 @@ function yolKapak(k){
 function gunKapak(){
   const gun=kalanGun(),g=gorevOzet(),pct=g.n?g.y/g.n:0,c=2*Math.PI*30;
   return `<div class="bkapak gunk">${DESEN}<div class="gunk-sol"><small>YÖKDİL/1 · Fen Bilimleri</small><div><b>${gun}</b><span>${gun?'gün kaldı':'Sınav günü geldi'}</span></div><p>Sınav 28 Şubat 2027</p></div>
-  <div class="gunk-halka" role="img" aria-label="Bugünkü görevler: ${g.y} / ${g.n}"><svg viewBox="0 0 72 72" width="88" height="88"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/>${pct?`<circle cx="36" cy="36" r="30" fill="none" stroke="var(--hi)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" transform="rotate(-90 36 36)"/>`:''}</svg><span>${g.n?`<b>${g.y}/${g.n}</b>görev`:'<b>—</b>'}</span></div></div>`}
+  <div class="gunk-halka" role="img" aria-label="Bugün kalan görev: ${g.n-g.y}"><svg viewBox="0 0 72 72" width="88" height="88"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/>${pct?`<circle cx="36" cy="36" r="30" fill="none" stroke="var(--hi)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" transform="rotate(-90 36 36)"/>`:''}</svg><span>${g.n>g.y?`<b>${g.n-g.y}</b>görev kaldı`:g.n?'<b>✓</b>tamam':'<b>—</b>'}</span></div></div>`}
 /* ---------- kişisel plan ----------
    Plan, kullanıcının başlangıç günü ve sınav tarihinden kurulur: S.hedef={bas,sinav}. GÜNDE 1 ÜNİTE (sahip, 16 Ara): o
    ünitenin bütün kelime dersleri, grameri ve okuması aynı güne düşer; 60 ünite UGUN günde biter. Süre 74 günden kısaysa
@@ -1140,16 +1140,16 @@ const ilkDers=k=>flat(T[k]).find(l=>!S.done[l.key]);
 /* bugünün görev listesi */
 function gorevler(){const t=today(),P=plan(),G=[];if(t>PSON)return G;
   const tDue=srsDue().length,tk=srsKalan(tDue),tp=P.t||0;
-  G.push({id:'t',ok:tk===0,bos:!tk&&!tp,t:'Kelime Tekrarı',s:tk?(tDue>tk?`${tk} kelime bugün · ${tDue-tk} kelime sonraya kaldı`:`${tk} kelime bekliyor`):tp?'Bugünkü tekrar tamam':Object.keys(S.srs).length?'Bugün tekrar yok':'Kelime dersinden bir gün sonra başlar',n:tk||tp?`${tp}/${tp+tk}`:'—'});
+  G.push({id:'t',ok:tk===0,bos:!tk&&!tp,t:'Kelime Tekrarı',s:tk?(tDue>tk?`${tk} kelime bugün · ${tDue-tk} kelime sonraya kaldı`:`${tk} kelime bekliyor`):tp?'Bugünkü tekrar tamam':Object.keys(S.srs).length?'Bugün tekrar yok':'Kelime dersinden bir gün sonra başlar',n:tk?String(tk):''});
   IZ.forEach(z=>{const [bas,hedef]=P.q[z.id],yap=Math.max(0,z.yap()-bas);if(!hedef&&!yap)return;
     const ok=yap>=hedef,l=z.id==='k'?TK.find(k=>!S.tk[k.id]):ilkDers(z.id);
-    G.push({id:z.id,ok:ok,t:z.ad,s:ok?'Bugünkü hedef tamam':l?'Sıradaki: '+(z.id==='w'?T.w.find(u=>u.lessons.includes(l)).title+' · ':'')+esc(l.name):'',n:`${hedef?Math.min(yap,hedef):yap}/${hedef||yap}`})});
+    G.push({id:z.id,ok:ok,t:z.ad,s:ok?'Bugünkü hedef tamam':l?'Sıradaki: '+(z.id==='w'?T.w.find(u=>u.lessons.includes(l)).title+' · ':'')+esc(l.name):'',n:ok?'':String(hedef-yap)})});
   const E=denemeSira();
-  if(E)G.push({id:'d',ok:bitti(E.id),t:'Tam Deneme: '+esc(E.name),s:bitti(E.id)?'Deneme tamam':'80 soru · 180 dakika',n:`${bitti(E.id)?1:0}/1`});
+  if(E)G.push({id:'d',ok:bitti(E.id),t:'Tam Deneme: '+esc(E.name),s:bitti(E.id)?'Deneme tamam':'80 soru · 180 dakika',n:bitti(E.id)?'':'1'});
   const sec=nextSec();
-  if(t>=SINAVBAS&&!DENEME[t]&&(sec||P.s))G.push({id:'s',ok:P.s>=1,t:'1 Sınav Bölümü',s:sec?esc(sec.label):'Bölüm kalmadı',n:`${Math.min(P.s,1)}/1`});
+  if(t>=SINAVBAS&&!DENEME[t]&&(sec||P.s))G.push({id:'s',ok:P.s>=1,t:'1 Sınav Bölümü',s:sec?esc(sec.label):'Bölüm kalmadı',n:P.s>=1?'':'1'});
   const mt=Math.min(10,P.m+ylDue().length);
-  G.push({id:'m',ok:P.m>=mt,bos:!mt,t:'Yanlışlarını Erit',s:mt?'Doğru çözdüklerin sayılır':'Bugün çözülecek yanlışın yok',n:mt?`${Math.min(P.m,mt)}/${mt}`:'—'});
+  G.push({id:'m',ok:P.m>=mt,bos:!mt,t:'Yanlışlarını Erit',s:mt?'Doğru çözdüklerin sayılır':'Bugün çözülecek yanlışın yok',n:P.m<mt?String(mt-P.m):''});
   return G}
 function gunKaydet(){srsSync();const t=today();if(t<PBAS||t>PSON||S.gt[t])return;const G=gorevler();if(G.every(g=>g.ok)){S.gt[t]=1;save()}}
 /* bugün: biten görev / toplam görev (yapacak işi olmayan satırlar sayılmaz) */
@@ -1163,11 +1163,12 @@ function bugunView(){if(sub==='pl'||sub.indexOf('pl:')===0)return planView(sub.s
   let h=gunKapak();
   const gn=Math.min(GUNLER.length,Math.max(1,gunFark(PBAS,t)+1));
   h+=pcard('data-sub="pl"',gecikme()?'var(--r)':'var(--g)',IC.gun,GUNLER.length+' Günlük Plan',`Gün ${gn}/${GUNLER.length} · ${planDurum()}`,'');
-  const oz=gorevOzet();h+=`<h2>Bugünün Planı${oz.n?' · '+oz.y+'/'+oz.n:''}</h2>`;
+  const oz=gorevOzet();h+=`<h2>Bugünün Planı${oz.n>oz.y?' · '+(oz.n-oz.y)+' görev kaldı':''}</h2>`;
   if(!G.length)h+='<p class="mut">Plan tamamlandı. Sınavda başarılar!</p>';
   else if(G.every(g=>g.ok))h+='<p class="mut"><b>Bugün tamam.</b> Gün takvimde işaretlendi.</p>';
-  G.forEach(g=>{const done=g.ok&&!g.bos;h+=`<button class="cardx gorev${done?' ok':''}" data-today="${g.id}"><span class="ic" style="color:${done?'var(--g)':'var(--mut)'}">${done?IC.check:ic[g.id]||IC.bolt}</span><div><b>${g.t}</b><span>${g.s}</span></div><span class="n">${g.n}</span></button>`});
-  h+=`<div class="cardx"><div style="width:100%"><b>${yap} / ${top} ders</b><div class="timer"><i style="width:${(100*yap/Math.max(1,top)).toFixed(1)}%;background:var(--g)"></i></div><span>Gün kaçırırsan o günün dersleri ertesi güne eklenir.</span></div></div>`;
+  /* sahip 18 Ara: yalnız kalan görünür, biten görev listeden kalkar */
+  G.filter(g=>!g.ok).forEach(g=>{const done=false;h+=`<button class="cardx gorev${done?' ok':''}" data-today="${g.id}"><span class="ic" style="color:${done?'var(--g)':'var(--mut)'}">${done?IC.check:ic[g.id]||IC.bolt}</span><div><b>${g.t}</b><span>${g.s}</span></div><span class="n">${g.n}</span></button>`});
+  h+=`<div class="cardx"><div style="width:100%"><b>${top-yap} ders kaldı</b><div class="timer"><i style="width:${(100*yap/Math.max(1,top)).toFixed(1)}%;background:var(--g)"></i></div><span>Gün kaçırırsan o günün dersleri ertesi güne eklenir.</span></div></div>`;
   if(ilerlemeVar()&&gunFark(S.bk||S.first,t)>=7)h+=`<div class="cardx" style="border-color:var(--y)"><div style="width:100%"><b>Yedek zamanı</b><span>Bir haftayı geçti. İlerlemeni kopyalayıp Notlar'a yapıştır.</span><button class="btn" id="bkout" style="margin-top:10px">Yedeği Kopyala</button></div></div><div id="bkbox"></div>`;
   return h}
 function todayGo(id){
